@@ -1,0 +1,17 @@
+[build]
+  publish = "public"
+  command = "echo Perfect Clean Netlify build"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/perfect-clean-logo.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

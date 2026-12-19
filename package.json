@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/database":"*"},"engines":{"node":">=20"},"name":"perfect-clean-timesheets-netlify","private":true,"scripts":{"build":"echo Perfect Clean Netlify build","dev":"netlify dev"},"type":"module","version":"1.0.0"}

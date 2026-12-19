@@ -1,0 +1,623 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfect Clean - Master Dashboard</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{font-size:17px}
+body{font-family:system-ui,-apple-system,Arial,sans-serif;background:#eef2f7;color:#1e293b;margin:0;padding:10px;padding-bottom:28px}
+.wrap{max-width:1100px;margin:0 auto}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(30,41,59,.08)}
+h1{font-size:23px;line-height:1.2;margin:0 0 2px;color:#1e3a5f}h2{font-size:19px;line-height:1.3;color:#1e3a5f;margin:0 0 10px}h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
+.banner{background:#dbe7f3;border:1px solid #b9cfe6;border-radius:12px;padding:12px;font-weight:600;text-align:center;line-height:1.4}
+.banner.warn{background:#fef3c7;border-color:#f59e0b}.banner.ok{background:#dcfce7;border-color:#22c55e}
+.amend-banner{background:#fff7ed;border:2px solid #ea580c;border-radius:12px;padding:10px;margin:8px 0;font-weight:700;line-height:1.45}
+label{display:block;margin:10px 0;font-weight:600}
+input[type=time],input[type=date],input[type=month],input[type=text],input[type=password],input[type=number],select,textarea{width:100%;min-height:52px;padding:12px 14px;font-size:17px;border:1px solid #b9cfe6;border-radius:12px;background:#f8fafc;color:#1e293b}
+td input{min-height:46px;padding:8px;font-size:16px;min-width:105px}td input[type=number]{min-width:82px}td input[type=text]{min-width:140px}
+input[type=checkbox]{width:24px;height:24px;accent-color:#2f5d8a;vertical-align:middle;margin-right:8px}
+button{min-height:54px;padding:14px 18px;font-size:17px;font-weight:700;border:0;border-radius:12px;margin:6px 4px 6px 0;cursor:pointer;background:#2f5d8a;color:#fff;touch-action:manipulation}
+button.secondary{background:#e2e8f0;color:#1e293b}button.amend{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;min-width:700px;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid #dbe2ec;padding:10px;text-align:left;vertical-align:top}th{background:#dbe7f3}
+tr.amended td{background:#fff7ed}.muted{color:#475569;font-size:14px;line-height:1.5}.big{font-size:20px;font-weight:800;color:#1e3a5f}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#dbe7f3;font-weight:700;font-size:13px}
+.pill.no{background:#fee2e2}.pill.yes{background:#dcfce7}.pill.abs{background:#fef3c7}.pill.amend{background:#ffedd5;color:#9a3412;border:1px solid #ea580c}
+.team-block{border-top:4px solid #2f5d8a;padding-top:12px;margin-top:18px}
+@media print{button,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
+</style><style id="pc-modern-dashboard">
+:root{--pc-navy:#082a4d;--pc-navy2:#0b3b66;--pc-blue:#1677ff;--pc-teal:#00a99d;--pc-green:#159947;--pc-orange:#ea580c;--pc-ink:#14243a;--pc-muted:#64748b;--pc-line:#dbe5f1;--pc-bg:#eaf1f8}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(circle at top right,rgba(0,169,157,.18),transparent 34rem),linear-gradient(135deg,#e8f0f8 0%,#f7fafc 48%,#eef6f5 100%);color:var(--pc-ink);margin:0;padding:22px}
+.wrap{max-width:1320px;margin:0 auto}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(203,219,236,.9);border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 18px 45px rgba(8,42,77,.10)}
+.card:first-of-type{background:linear-gradient(135deg,#082a4d 0%,#0b4f7c 58%,#008f86 100%);color:#fff;border:0;overflow:hidden;position:relative}
+.card:first-of-type h1,.card:first-of-type h2{color:#fff}
+.card:first-of-type .muted{color:#d7e8f7}
+h1{font-size:32px;letter-spacing:-.03em;color:var(--pc-navy)}
+h2{font-size:22px;letter-spacing:-.02em;color:var(--pc-navy)}
+h3{color:var(--pc-navy2)}
+.banner{border-radius:16px;padding:14px 16px}
+button,.pc-btn{min-height:50px;padding:13px 18px;font-size:16px;font-weight:800;border:0;border-radius:14px;margin:6px 6px 6px 0;cursor:pointer;background:linear-gradient(135deg,var(--pc-blue),#0b5ed7);color:#fff;box-shadow:0 10px 22px rgba(22,119,255,.22);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+button:hover,.pc-btn:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 14px 28px rgba(22,119,255,.26)}
+button.secondary,.pc-btn.secondary{background:#e8eef6;color:var(--pc-navy);box-shadow:none}
+button.wa,.pc-btn.wa{background:linear-gradient(135deg,#18a957,#128c4a);box-shadow:0 10px 22px rgba(21,153,71,.22)}
+button.amend{background:linear-gradient(135deg,#f97316,#ea580c);box-shadow:0 10px 22px rgba(234,88,12,.24)}
+button.danger{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+input[type=time],input[type=date],input[type=month],input[type=text],input[type=password],input[type=number],select,textarea{border:1px solid var(--pc-line);border-radius:14px;background:#f8fbff;color:var(--pc-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(22,119,255,.22);border-color:var(--pc-blue);background:#fff}
+table{font-size:15px}
+th{background:#e7f0fa;color:var(--pc-navy);position:sticky;top:0;z-index:1}
+th,td{border-color:var(--pc-line);padding:12px}
+tr:nth-child(even) td{background:#f8fbff}
+tr.amended td{background:#fff7ed!important}
+.pill{border-radius:999px;padding:4px 10px}
+.pc-sidebar{display:none}
+.pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.pc-kpi{background:linear-gradient(180deg,#fff,#f4f9ff);border:1px solid var(--pc-line);border-radius:18px;padding:18px;box-shadow:0 12px 28px rgba(8,42,77,.07)}
+.pc-kpi .label{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--pc-muted)}
+.pc-kpi .value{font-size:36px;line-height:1;font-weight:950;color:var(--pc-navy);margin:8px 0 4px}
+.pc-kpi .sub{color:var(--pc-muted);font-size:14px}
+.pc-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin-top:14px}
+.pc-team-card{border:1px solid var(--pc-line);border-radius:20px;padding:18px;background:linear-gradient(180deg,#fff,#f7fbff);box-shadow:0 14px 32px rgba(8,42,77,.08)}
+.pc-team-card h3{margin:0 0 4px;font-size:21px}
+.pc-members{color:var(--pc-muted);font-weight:700;margin-bottom:12px}
+.pc-person{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid #e6eef7;padding:10px 0}
+.pc-person b{color:var(--pc-navy)}
+.pc-status{text-align:right;font-size:14px;line-height:1.35}
+.pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pc-actions .pc-btn,.pc-actions button{width:100%;margin:0;padding:12px 10px;font-size:15px}
+.pc-actions .wide{grid-column:1/-1}
+.pc-link{margin-top:10px;background:#eef5fc;border:1px dashed #b9cfe6;border-radius:12px;padding:9px 10px;color:#315b82;font-size:13px;font-weight:800;word-break:break-all}
+.pc-section-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.pc-badge{display:inline-flex;align-items:center;gap:7px;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:7px 11px;font-weight:900;font-size:13px}
+@media(min-width:1024px){
+ body{padding:26px 28px 34px 278px}
+ .pc-sidebar{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:250px;background:linear-gradient(180deg,#061f3a 0%,#082a4d 55%,#064e5a 100%);color:#fff;padding:24px 18px;z-index:50;box-shadow:18px 0 45px rgba(8,42,77,.18)}
+ .pc-brand{display:flex;gap:12px;align-items:center;margin-bottom:26px}
+ .pc-logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#19c2b8,#1677ff);display:grid;place-items:center;font-weight:950;font-size:19px;box-shadow:0 14px 28px rgba(0,169,157,.28)}
+ .pc-brand strong{display:block;font-size:19px;line-height:1.1}
+ .pc-brand span{display:block;color:#b9d4ea;font-size:13px;margin-top:3px}
+ .pc-nav{display:grid;gap:8px}
+ .pc-nav a{color:#e6f2fc;text-decoration:none;font-weight:850;padding:13px 14px;border-radius:14px;display:flex;gap:10px;align-items:center}
+ .pc-nav a:hover,.pc-nav a.active{background:rgba(255,255,255,.13);color:#fff}
+ .pc-side-note{margin-top:auto;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:15px;color:#d7e8f7;font-size:14px;line-height:1.5}
+ .pc-side-note button{width:100%;margin:10px 0 0;background:#fff;color:var(--pc-navy);box-shadow:none}
+}
+@media(max-width:1023px){
+ body{padding:12px}
+ .wrap{max-width:920px}
+ .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ h1{font-size:26px}
+}
+@media(max-width:560px){.pc-kpis{grid-template-columns:1fr}.card{padding:17px;border-radius:18px}button,.pc-btn{width:100%;margin-right:0}.pc-actions button,.pc-actions .pc-btn{width:100%}}
+@media print{.pc-sidebar,.pc-actions,.pc-link{display:none!important}body{padding:0;background:#fff}.card{box-shadow:none}}
+
+.grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.team-block{border:1px solid var(--pc-line);border-radius:20px;padding:18px;margin-top:18px;background:#fbfdff}
+.team-block h2{margin-top:0}
+#teamLinksCard a{font-weight:900;color:var(--pc-blue)}
+</style><link rel="icon" type="image/png" href="perfect-clean-logo.png"><style id="pc-logo-style">
+.pc-logo-wrap{text-align:center;margin:0 0 10px}
+.pc-logo{width:min(340px,88%);height:auto;display:block;margin:0 auto}
+.pc-logo-pill{background:#fff;border-radius:16px;padding:10px 14px;display:inline-block;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.pc-logo-pill .pc-logo{width:min(320px,78vw)}
+input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;border:1px solid #b9cfe6;border-radius:12px;background:#f8fafc;color:#1e293b}
+#dbSaveStatus{margin-bottom:12px}
+#invoiceCard h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
+</style></head><body><aside class="pc-sidebar no-print">
+<div class="pc-brand"><div class="pc-logo">PC</div><div><strong>Perfect Clean</strong><span>Master Dashboard</span></div></div>
+<nav class="pc-nav">
+<a class="active" href="#dashboardHome">▦ Dashboard</a>
+<a href="#todayCard">✓ Today</a>
+<a href="#totalsCard">◷ Totals Per Person</a>
+<a href="#teamHoursCard">▤ Team Hours</a>
+<a href="#dailyLogCard">☰ Daily Log</a>
+<a href="#invoiceCard">▤ Monthly Invoices</a>
+<a href="#databaseCard">⛉ Database</a>
+<a href="#manualCard">✎ Manager Amendment</a>
+<a href="#auditCard">⛉ Audit Trail</a>
+<a href="#teamLinksCard">↗ Team Links</a>
+</nav>
+<div class="pc-side-note"><b>Master only</b><br>Give each team only their own team link. Original hours stay preserved; manager corrections sit underneath.</div>
+</aside><div class="wrap">
+<div class="card"><div class="pc-logo-wrap"><span class="pc-logo-pill"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></span></div><h1>Perfect Clean Ltd - Master Dashboard</h1><h2>All Teams Hours - Teams 1 to 5</h2>
+<div id="status" class="banner">Loading hours...</div>
+<p class="muted"><b>Original submitted hours are preserved and never overwritten by management.</b> Manager corrections are saved separately underneath each team, labelled <span class="pill amend">MANAGEMENT AMENDMENT</span>, and totals / weekly / monthly / pay cycle / exports use the corrected hours where amended. Each person is separate.</p>
+<button onclick="loadData()">↻ Refresh from Master</button>
+<button class="secondary" onclick="exportTotals()">Export Totals CSV</button>
+<button class="secondary" onclick="exportLog()">Export Daily Log CSV</button>
+<button class="secondary" onclick="exportAudit()">Export Audit Trail CSV</button>
+<button class="secondary" onclick="window.print()">Print</button></div>
+
+<div class="card" id="dashboardHome">
+<div class="pc-section-head"><div><h2>Dashboard - All Teams Live</h2><p class="muted">See every team in one place, open a team form, copy that team’s individual link, or send the link by WhatsApp. Each person’s hours stay separate.</p></div><span class="pc-badge">● Live Master</span></div>
+<div class="pc-kpis">
+<div class="pc-kpi"><div class="label">Submitted Today</div><div class="value" id="kpiSubmitted">-</div><div class="sub">people entered or marked not present</div></div>
+<div class="pc-kpi"><div class="label">Not Entered</div><div class="value" id="kpiMissing">-</div><div class="sub">people still to enter today</div></div>
+<div class="pc-kpi"><div class="label">Teams Complete</div><div class="value" id="kpiTeams">-</div><div class="sub">both people submitted today</div></div>
+<div class="pc-kpi"><div class="label">Management Amendments</div><div class="value" id="kpiAmendments">-</div><div class="sub">permanent corrections recorded</div></div>
+</div>
+<h3>Individual Team Links</h3>
+<p class="muted">Share only the correct link with each team. Do not share this Master dashboard link with teams.</p>
+<div id="teamLinkCards" class="pc-team-grid"><p class="muted">Loading team cards...</p></div>
+</div>
+
+<div class="card no-print"><h2>Manager Access</h2>
+<p class="muted" id="managerStatus">Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.</p>
+<div class="grid">
+<label>Manager Name <input type="text" id="managerName" placeholder="e.g. Contracts Manager name" autocomplete="name"></label>
+<label>Manager PIN <input type="password" id="managerPin" placeholder="Manager PIN" autocomplete="current-password"></label>
+</div>
+<button class="amend" onclick="unlockManager()">Unlock Manager Editing</button>
+<button class="secondary" onclick="lockManager()">Lock</button>
+<button class="secondary" onclick="changeManagerPin()">Change Local Manager PIN</button>
+<p class="muted">For real protection on Netlify, set secret <b>MANAGER_PIN</b> in Netlify Site configuration &gt; Environment variables, and protect master.html with Netlify access controls if required. The PIN entered here is sent to Netlify to check when saving a correction. On this device only, the first PIN you unlock with becomes the local manager PIN.</p></div>
+
+<div class="card no-print"><h2>Filter</h2><div class="grid">
+<label>Pay Cycle - 2027 <select id="payCycleSelect" onchange="applyPayCycle()"><option value="">-- All dates / choose pay cycle --</option>
+<option value="2027-01-11|2027-02-14|2027-02-19">Q1 - 11.01 – 14.02 → Paid: 19.02.2027 (5 weeks)</option>
+<option value="2027-02-15|2027-03-14|2027-03-19">Q1 - 15.02 – 14.03 → Paid: 19.03.2027 (4 weeks)</option>
+<option value="2027-03-15|2027-04-11|2027-04-16">Q1 - 15.03 – 11.04 → Paid: 16.04.2027 (4 weeks)</option>
+<option value="2027-04-12|2027-05-16|2027-05-21">Q2 - 12.04 – 16.05 → Paid: 21.05.2027 (5 weeks)</option>
+<option value="2027-05-17|2027-06-13|2027-06-18">Q2 - 17.05 – 13.06 → Paid: 18.06.2027 (4 weeks)</option>
+<option value="2027-06-14|2027-07-11|2027-07-16">Q2 - 14.06 – 11.07 → Paid: 16.07.2027 (4 weeks)</option>
+<option value="2027-07-12|2027-08-15|2027-08-20">Q3 - 12.07 – 15.08 → Paid: 20.08.2027 (5 weeks)</option>
+<option value="2027-08-16|2027-09-12|2027-09-17">Q3 - 16.08 – 12.09 → Paid: 17.09.2027 (4 weeks)</option>
+<option value="2027-09-13|2027-10-10|2027-10-15">Q3 - 13.09 – 10.10 → Paid: 15.10.2027 (4 weeks)</option>
+<option value="2027-10-11|2027-11-14|2027-11-19">Q4 - 11.10 – 14.11 → Paid: 19.11.2027 (5 weeks)</option>
+<option value="2027-11-15|2027-12-12|2027-12-17">Q4 - 15.11 – 12.12 → Paid: 17.12.2027 (4 weeks)</option>
+<option value="2027-12-13|2028-01-09|2028-01-14">Q4 - 13.12 – 09.01.2028 → Paid: 14.01.2028 (4 weeks)</option></select></label>
+<label>From <input type="date" id="fromDate" onchange="render()"></label>
+<label>To <input type="date" id="toDate" onchange="render()"></label>
+<label>Team <select id="teamFilter" onchange="render()"><option value="">All Teams</option><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
+<label>Person <select id="personFilter" onchange="render()"><option value="">All People</option></select></label></div>
+<p id="paidLabel" class="big"></p>
+<button class="secondary" onclick="clearFilter()">Clear Filter - Show All</button>
+<button class="secondary" onclick="setToday()">Today Only</button></div>
+
+<div class="card"><h2>Today - Who Has Entered?</h2><div id="todayCheck" class="muted">Loading...</div></div>
+
+<div class="card"><h2>Totals Per Person</h2><p class="muted" id="totalsNote"></p>
+<div class="table-wrap"><table><thead><tr><th>Team</th><th>Person</th><th>Days Worked</th><th>Days Not Present</th><th>Original Hours</th><th>Manager Corrected Hours</th><th>Difference</th><th>This Week Corrected</th><th>This Month Corrected</th></tr></thead><tbody id="totalsBody"></tbody></table></div>
+<p class="muted">Manager Corrected Hours is the effective total used for weekly, monthly, pay cycle and exports. Original Hours stays as submitted.</p></div>
+
+<div class="card"><h2>Team Hours - Original, Then Manager's Edited Hours Underneath</h2>
+<p class="muted">For each team: original submitted hours first, then directly underneath, Manager's Edited Hours for the same employees and dates. Edit one employee without changing anyone else. Saving creates a new permanent amendment - it does not overwrite the original or previous amendments.</p>
+<div id="teamSections"></div></div>
+
+<div class="card"><h2>Daily Log - Original vs Corrected</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Team</th><th>Person</th><th>Original Submitted</th><th>Manager Corrected</th><th>Effective Hours</th><th>Amendment</th><th>Source</th></tr></thead><tbody id="logBody"></tbody></table></div>
+<p class="muted" id="logNote"></p></div>
+
+<div class="card no-print"><h2>Add Missing Shift / Correct a Shift Manually</h2>
+<p class="muted">Manager only. This saves as a Management Amendment underneath the original. If there was no original submission, the original is shown as “No original submission” and the corrected entry becomes the effective hours.</p>
+<div class="grid">
+<label>Team <select id="mTeam" onchange="fillManualPeople()"><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
+<label>Person <select id="mPerson"></select></label>
+<label>Date <input type="date" id="mDate"></label>
+<label>Corrected Clock In <input type="time" id="mIn" step="900" onchange="recalcManual()"></label>
+<label>Corrected Clock Out <input type="time" id="mOut" step="900" onchange="recalcManual()"></label>
+<label>Corrected Total Hours <input type="number" id="mHours" step="0.25" min="0" max="24"></label>
+<label><input type="checkbox" id="mAbsent" onchange="recalcManual()"> Not present that day</label>
+<label>Reason <input type="text" id="mReason" placeholder="Reason for correction"></label></div>
+<button class="amend" onclick="addManual()">Save Management Amendment</button></div>
+
+<div class="card"><h2>Audit Trail - Permanent Record</h2>
+<p class="muted">Every team submission, re-submission and management amendment. Previous amendments are retained when a further correction is made.</p>
+<div class="table-wrap"><table><thead><tr><th>Recorded</th><th>Type</th><th>Team</th><th>Person</th><th>Working Date</th><th>Changed From</th><th>Changed To</th><th>Manager / Source</th><th>Reason</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+<p class="muted" id="auditNote"></p></div>
+
+<div class="card no-print"><h2>Team Form Links</h2>
+<p class="muted">Give each team only their own link. Do not give teams this Master link. Teams see original + corrected hours on their form, read-only.</p>
+<p><a href="team-1.html">Team 1 - Nicu, Mirabella</a> &nbsp; <a href="team-2.html">Team 2 - Mihaela, Nicolae</a> &nbsp; <a href="team-3.html">Team 3 - John, Biblica</a> &nbsp; <a href="team-4.html">Team 4 - Mihaita, Somna</a> &nbsp; <a href="team-5.html">Team 5 - Tiberiu, Constansa</a></p></div>
+</div>
+<script>
+var TEAMS={1:["Nicu","Mirabella"],2:["Mihaela","Nicolae"],3:["John","Biblica"],4:["Mihaita","Somna"],5:["Tiberiu","Constansa"]};
+var ORIGINALS=[],AMENDMENTS=[],AUDIT=[],CLOUD_OK=false,CLOUD_AUTH_REQUIRED=false,EDIT_ROWS=[];
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtUK(iso){if(!iso)return'';var p=String(iso).slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:iso;}
+function fmtDT(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
+function mins(a,b){if(!a||!b)return 0;var ap=a.split(':'),bp=b.split(':');var m=(+bp[0]*60+ +bp[1])-(+ap[0]*60+ +ap[1]);return m>0?m:0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function keyOf(s){return s.team+'|'+s.member+'|'+s.date;}
+function hashPin(pin){var h=5381;for(var i=0;i<pin.length;i++){h=((h<<5)+h+pin.charCodeAt(i))>>>0;}return String(h);}
+function managerUnlocked(){try{return sessionStorage.getItem('pc-manager-unlocked')==='1'&&!!sessionStorage.getItem('pc-manager-name');}catch(e){return false;}}
+function managerName(){try{return sessionStorage.getItem('pc-manager-name')||localStorage.getItem('pc-manager-name')||'';}catch(e){return'';}}
+function managerPin(){try{return sessionStorage.getItem('pc-manager-pin')||'';}catch(e){return'';}}
+function updateManagerStatus(){var el=document.getElementById('managerStatus');if(managerUnlocked()){el.innerHTML='<span class="pill amend">MANAGER UNLOCKED</span> <b>'+esc(managerName())+'</b> can save corrections. Lock when finished.';}else{el.textContent='Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.';}}
+function unlockManager(){var name=document.getElementById('managerName').value.trim();var pin=document.getElementById('managerPin').value.trim();
+ if(!name){alert('Enter manager name. This is recorded on every amendment.');return;}
+ if(pin.length<4){alert('Enter manager PIN (at least 4 characters).');return;}
+ if(!CLOUD_OK&&!CLOUD_AUTH_REQUIRED){var saved='';try{saved=localStorage.getItem('pc-manager-pin-hash')||'';}catch(e){}
+   if(saved&&saved!==hashPin(pin)){alert('Manager PIN incorrect for this device.');return;}
+   if(!saved){try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));}catch(e){} alert('Local manager PIN set on this device. Remember it. For Netlify, also set MANAGER_PIN environment variable to the same PIN.');}}
+ try{sessionStorage.setItem('pc-manager-unlocked','1');sessionStorage.setItem('pc-manager-name',name);sessionStorage.setItem('pc-manager-pin',pin);localStorage.setItem('pc-manager-name',name);}catch(e){}
+ document.getElementById('managerPin').value='';updateManagerStatus();render();loadData();}
+function lockManager(){try{sessionStorage.removeItem('pc-manager-unlocked');sessionStorage.removeItem('pc-manager-pin');}catch(e){}updateManagerStatus();render();}
+function changeManagerPin(){if(!managerUnlocked()){alert('Unlock manager editing first.');return;}var pin=prompt('New local manager PIN (at least 4 characters):');if(!pin||pin.length<4)return;
+ try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));sessionStorage.setItem('pc-manager-pin',pin);}catch(e){}
+ alert('Local manager PIN changed on this device. If hosted on Netlify, also change MANAGER_PIN environment variable there to match.');}
+function localOriginals(){var out=[];for(var ti=1;ti<=5;ti++){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');arr.forEach(function(s){out.push({team:ti,teamName:'Team '+ti,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'This device'});});}catch(e){}}
+ try{var m=JSON.parse(localStorage.getItem('pc-master-shifts')||'[]');m.forEach(function(s){out.push({team:+s.team,teamName:'Team '+s.team,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'Master (this device)'});});}catch(e){}return out;}
+function localAmendments(){try{return JSON.parse(localStorage.getItem('pc-amendments')||'[]');}catch(e){return[];}}
+function localAudit(){try{return JSON.parse(localStorage.getItem('pc-audit')||'[]');}catch(e){return[];}}
+function normAmendment(s){return{id:s.id||'',team:+s.team,teamName:'Team '+s.team,member:s.member,date:s.date,
+ originalIn:s.originalIn||'',originalOut:s.originalOut||'',originalHours:+s.originalHours||0,originalAbsent:!!s.originalAbsent,
+ amendedIn:s.amendedIn||s.in||'',amendedOut:s.amendedOut||s.out||'',amendedHours:+(s.amendedHours!==undefined?s.amendedHours:s.hours)||0,amendedAbsent:!!(s.amendedAbsent!==undefined?s.amendedAbsent:s.absent),
+ manager:s.manager||'',reason:s.reason||'',created_at:s.created_at||''};}
+function mergeOriginals(cloud,local){var map={};local.forEach(function(s){map[keyOf(s)]=s;});cloud.forEach(function(s){s.source='Netlify Master';map[keyOf(s)]=s;});return Object.keys(map).map(function(k){return map[k];});}
+function mergeAmendments(cloud,local){var map={};local.map(normAmendment).forEach(function(s){map[(s.id||s.created_at)+'|'+keyOf(s)+'|'+s.manager+'|'+s.amendedIn+'|'+s.amendedOut]=s;});
+ cloud.map(normAmendment).forEach(function(s){map[(s.id||s.created_at)+'|'+keyOf(s)+'|'+s.manager+'|'+s.amendedIn+'|'+s.amendedOut]=s;});
+ return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id));});}
+function mergeAudit(cloud,local){var map={};local.concat(cloud).forEach(function(s){map[(s.id||s.created_at)+'|'+s.eventType+'|'+keyOf(s)+'|'+s.manager+'|'+s.newIn+'|'+s.newOut]=s;});
+ return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});}
+function authHeaders(){var h={};try{var t=localStorage.getItem('pc-master-token');if(t)h['x-admin-token']=t;}catch(e){}if(managerPin())h['x-manager-pin']=managerPin();return h;}
+function loadData(){var status=document.getElementById('status');status.className='banner';status.textContent='Loading hours...';
+ if(location.protocol!=='http:'&&location.protocol!=='https:'){CLOUD_OK=false;ORIGINALS=mergeOriginals([],localOriginals());AMENDMENTS=mergeAmendments([],localAmendments());AUDIT=mergeAudit([],localAudit());
+  status.className='banner warn';status.textContent='Local only: not hosted online, so Master only shows hours and amendments saved on this device. Host on Netlify with Netlify Database to collect and synchronise all teams.';render();return;}
+ fetch('/api/shifts',{headers:authHeaders()}).then(function(r){
+   if(r.status===401){throw new Error('401');}
+   if(!r.ok)throw new Error('api '+r.status);return r.json();
+ }).then(function(data){CLOUD_OK=true;CLOUD_AUTH_REQUIRED=false;
+  var cloud=(data.shifts||[]).map(function(s){return{team:+s.team,teamName:s.teamName||('Team '+s.team),member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||''};});
+  ORIGINALS=mergeOriginals(cloud,localOriginals());AMENDMENTS=mergeAmendments(data.amendments||[],localAmendments());AUDIT=mergeAudit(data.audit||[],localAudit());
+  status.className='banner ok';status.textContent='✓ Connected to Netlify Master - '+cloud.length+' original entries, '+AMENDMENTS.length+' management amendments collected. Corrections persist after refresh.';
+  render();
+ }).catch(function(e){CLOUD_OK=false;CLOUD_AUTH_REQUIRED=(e.message==='401');ORIGINALS=mergeOriginals([],localOriginals());AMENDMENTS=mergeAmendments([],localAmendments());AUDIT=mergeAudit([],localAudit());
+  status.className='banner warn';status.textContent=(e.message==='401'?'Manager PIN / admin token required to read Netlify Master. Unlock manager editing above, then Refresh. Showing this device only.':'Master database not connected yet - showing only this device. Deploy on Netlify so Netlify Database is provisioned.');
+  render();});}
+function latestAmendments(){var map={};AMENDMENTS.forEach(function(a){map[keyOf(a)]=a;});return map;}
+function effectiveRows(){var latest=latestAmendments();var map={};
+ ORIGINALS.forEach(function(s){map[keyOf(s)]={team:+s.team,member:s.member,date:s.date,source:s.source||'',inloc:s.inloc||'',outloc:s.outloc||'',
+  original:{exists:true,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent},amendment:latest[keyOf(s)]||null};});
+ AMENDMENTS.forEach(function(a){var k=keyOf(a);if(!map[k]){map[k]={team:+a.team,member:a.member,date:a.date,source:'Management amendment',inloc:'',outloc:'',
+  original:{exists:false,in:a.originalIn||'',out:a.originalOut||'',hours:+a.originalHours||0,absent:!!a.originalAbsent},amendment:latest[k]||a};}});
+ return Object.keys(map).map(function(k){var r=map[k];
+  r.effective=r.amendment?{in:r.amendment.amendedIn,out:r.amendment.amendedOut,hours:+r.amendment.amendedHours||0,absent:!!r.amendment.amendedAbsent}
+   :{in:r.original.in,out:r.original.out,hours:+r.original.hours||0,absent:!!r.original.absent};
+  r.amended=!!r.amendment;return r;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.team-b.team)||a.member.localeCompare(b.member);});}
+function filteredRows(){var from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value,team=document.getElementById('teamFilter').value,person=document.getElementById('personFilter').value;
+ return effectiveRows().filter(function(s){if(from&&s.date<from)return false;if(to&&s.date>to)return false;if(team&&String(s.team)!==team)return false;if(person&&s.member!==person)return false;return true;});}
+function fmtEntry(e,exists){if(exists===false)return'No original submission';if(e.absent)return'NOT PRESENT - 0.00 hrs';return esc(e.in||'-')+' - '+esc(e.out||'-')+' = '+(+e.hours||0).toFixed(2)+' hrs';}
+function mondayOf(d){var dt=new Date(d+'T00:00:00');var day=dt.getDay()||7;dt.setDate(dt.getDate()-(day-1));return dt.toISOString().slice(0,10);}
+function sundayOf(d){var dt=new Date(mondayOf(d)+'T00:00:00');dt.setDate(dt.getDate()+6);return dt.toISOString().slice(0,10);}
+function render(){updateManagerStatus();var rows=filteredRows();var all=effectiveRows();
+ var t=today(),html='';
+ for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var s=all.filter(function(x){return x.team===ti&&x.member===m&&x.date===t;})[0];
+  if(!s)html+='<p><span class="pill no">Not entered</span> <b>Team '+ti+' - '+esc(m)+'</b></p>';
+  else if(s.effective.absent)html+='<p><span class="pill abs">Not present</span> <b>Team '+ti+' - '+esc(m)+'</b>'+(s.amended?' <span class="pill amend">MANAGEMENT AMENDMENT</span>':'')+'</p>';
+  else html+='<p><span class="pill yes">Entered</span> <b>Team '+ti+' - '+esc(m)+'</b> '+fmtEntry(s.effective,true)+(s.amended?' <span class="pill amend">HOURS CORRECTED</span> Original: '+fmtEntry(s.original,s.original.exists):'')+'</p>';});}
+ document.getElementById('todayCheck').innerHTML=html;
+ var tb=document.getElementById('totalsBody');tb.innerHTML='';var grandO=0,grandE=0;
+ var ws=mondayOf(today()),we=sundayOf(today()),month=today().slice(0,7);
+ for(var ti2=1;ti2<=5;ti2++){TEAMS[ti2].forEach(function(m){
+  var mine=rows.filter(function(s){return s.team===ti2&&s.member===m;});
+  var worked=mine.filter(function(s){return!s.effective.absent;}).length;
+  var absent=mine.filter(function(s){return s.effective.absent;}).length;
+  var oHrs=mine.reduce(function(a,s){return a+(s.original.exists&&!s.original.absent?+s.original.hours||0:0);},0);
+  var eHrs=mine.reduce(function(a,s){return a+(s.effective.absent?0:+s.effective.hours||0);},0);
+  var week=all.filter(function(s){return s.team===ti2&&s.member===m&&s.date>=ws&&s.date<=we;}).reduce(function(a,s){return a+(s.effective.absent?0:+s.effective.hours||0);},0);
+  var mon=all.filter(function(s){return s.team===ti2&&s.member===m&&s.date.slice(0,7)===month;}).reduce(function(a,s){return a+(s.effective.absent?0:+s.effective.hours||0);},0);
+  grandO+=oHrs;grandE+=eHrs;
+  var tr=document.createElement('tr');tr.innerHTML='<td>Team '+ti2+'</td><td><b>'+esc(m)+'</b></td><td>'+worked+'</td><td>'+absent+'</td><td>'+oHrs.toFixed(2)+'</td><td><b>'+eHrs.toFixed(2)+'</b></td><td>'+(eHrs-oHrs>=0?'+':'')+(eHrs-oHrs).toFixed(2)+'</td><td>'+week.toFixed(2)+'</td><td>'+mon.toFixed(2)+'</td>';tb.appendChild(tr);});}
+ document.getElementById('totalsNote').textContent='Showing '+rows.length+' entries. Original total: '+grandO.toFixed(2)+' hrs. Manager corrected / effective total: '+grandE.toFixed(2)+' hrs.';
+ renderTeamSections(rows);renderLog(rows);renderAudit();renderDashboard(rows,all);}
+function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById('teamSections');wrap.innerHTML='';
+ var teamFilter=document.getElementById('teamFilter').value;
+ for(var ti=1;ti<=5;ti++){if(teamFilter&&String(ti)!==teamFilter)continue;
+  var teamRows=rows.filter(function(s){return s.team===ti;});
+  var div=document.createElement('div');div.className='team-block';
+  var html='<h2>Team '+ti+' - '+esc(TEAMS[ti].join(', '))+'</h2>';
+  html+='<h3>Original Submitted Hours - Team '+ti+'</h3>';
+  if(!teamRows.length)html+='<p class="muted">No original submissions in this filter for Team '+ti+'.</p>';
+  else{html+='<div class="table-wrap"><table><thead><tr><th>Date</th><th>Person</th><th>Original In</th><th>Original Out</th><th>Original Hours</th><th>Status</th></tr></thead><tbody>';
+   teamRows.forEach(function(s){html+='<tr'+(s.amended?' class="amended"':'')+'><td>'+esc(fmtUK(s.date))+'</td><td><b>'+esc(s.member)+'</b></td><td>'+esc(s.original.exists?(s.original.in||'-'):'-')+'</td><td>'+esc(s.original.exists?(s.original.out||'-'):'-')+'</td><td><b>'+(s.original.exists?(+s.original.hours||0).toFixed(2):'-')+'</b></td><td>'+(s.original.exists?(s.original.absent?'<span class="pill abs">Not present</span>':'Submitted'):'No original submission')+(s.amended?' <span class="pill amend">HOURS CORRECTED BELOW</span>':'')+'</td></tr>';});
+   html+='</tbody></table></div>';}
+  html+='<h3>Manager\'s Edited Hours - Team '+ti+'</h3>';
+  html+='<p class="muted">Directly underneath Team '+ti+' original hours. '+(managerUnlocked()?'Edit individual employees and Save Correction.':'Locked - unlock Manager Access above to edit.')+' Corrected hours are read-only for team members.</p>';
+  if(!teamRows.length)html+='<p class="muted">No entries to amend in this filter. Use Add Missing Shift below if management needs to add one.</p>';
+  else{html+='<div class="table-wrap"><table><thead><tr><th>Date / Person</th><th>Original</th><th>Edited In</th><th>Edited Out</th><th>Edited Hours</th><th>Not Present</th><th>Reason</th><th>Save</th></tr></thead><tbody>';
+   teamRows.forEach(function(s){var idx=EDIT_ROWS.length;EDIT_ROWS.push(s);
+    var hist=AMENDMENTS.filter(function(a){return keyOf(a)===keyOf(s);});
+    html+='<tr'+(s.amended?' class="amended"':'')+'><td><b>'+esc(fmtUK(s.date))+'<br>'+esc(s.member)+'</b>'+(s.amended?'<div class="amend-banner">MANAGEMENT AMENDMENT - HOURS CORRECTED<br>Corrected: '+fmtEntry(s.effective,true)+'<br>By '+esc(s.amendment.manager)+' on '+esc(fmtDT(s.amendment.created_at))+(s.amendment.reason?'<br>Reason: '+esc(s.amendment.reason):'')+(hist.length>1?'<br>'+hist.length+' amendments in history - see Audit Trail':'')+'</div>':'')+'</td>';
+    html+='<td>'+fmtEntry(s.original,s.original.exists)+'</td>';
+    html+='<td><input type="time" step="900" id="edit-in-'+idx+'" value="'+esc(s.effective.in||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="time" step="900" id="edit-out-'+idx+'" value="'+esc(s.effective.out||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="number" step="0.25" min="0" max="24" id="edit-hours-'+idx+'" value="'+(+s.effective.hours||0).toFixed(2)+'" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="checkbox" id="edit-absent-'+idx+'" '+(s.effective.absent?'checked':'')+' onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="text" id="edit-reason-'+idx+'" placeholder="Reason" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><button class="amend" onclick="saveCorrection('+idx+')" '+(managerUnlocked()?'':'disabled')+'>Save Correction</button></td></tr>';});
+   html+='</tbody></table></div>';}
+  div.innerHTML=html;wrap.appendChild(div);}}
+function recalcEdit(idx){var absent=document.getElementById('edit-absent-'+idx).checked;var a=document.getElementById('edit-in-'+idx).value;var b=document.getElementById('edit-out-'+idx).value;
+ document.getElementById('edit-hours-'+idx).value=absent?'0.00':(mins(a,b)/60).toFixed(2);}
+function renderLog(rows){var lb=document.getElementById('logBody');lb.innerHTML='';
+ rows.forEach(function(s){var tr=document.createElement('tr');if(s.amended)tr.className='amended';
+  tr.innerHTML='<td>'+esc(fmtUK(s.date))+'</td><td>Team '+s.team+'</td><td><b>'+esc(s.member)+'</b></td><td>'+fmtEntry(s.original,s.original.exists)+'</td><td>'+(s.amended?fmtEntry(s.effective,true):'-')+'</td><td><b>'+(+s.effective.hours||0).toFixed(2)+'</b></td><td>'+(s.amended?'<span class="pill amend">MANAGEMENT AMENDMENT</span><br>By '+esc(s.amendment.manager)+'<br>'+esc(fmtDT(s.amendment.created_at)):'-')+'</td><td>'+esc(s.source||'')+'</td>';lb.appendChild(tr);});
+ document.getElementById('logNote').textContent=rows.length?'Original hours are preserved. Effective hours use the latest management amendment where present.':'No entries in this filter yet.';}
+function renderAudit(){var ab=document.getElementById('auditBody');ab.innerHTML='';
+ var rows=AUDIT.slice().sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});
+ rows.forEach(function(a){var tr=document.createElement('tr');
+  var type=a.eventType==='management_amendment'?'<span class="pill amend">MANAGEMENT AMENDMENT</span>':esc(a.eventType.replace(/_/g,' '));
+  tr.innerHTML='<td>'+esc(fmtDT(a.created_at))+'</td><td>'+type+'</td><td>Team '+a.team+'</td><td><b>'+esc(a.member)+'</b></td><td>'+esc(fmtUK(a.date))+'</td><td>'+fmtEntry({in:a.originalIn,out:a.originalOut,hours:a.originalHours,absent:a.originalAbsent},true)+'</td><td><b>'+fmtEntry({in:a.newIn,out:a.newOut,hours:a.newHours,absent:a.newAbsent},true)+'</b></td><td>'+esc(a.manager||'')+'</td><td>'+esc(a.reason||'')+'</td>';ab.appendChild(tr);});
+ document.getElementById('auditNote').textContent=rows.length?rows.length+' audit records. Amendments are append-only and previous amendments are retained.':'No audit records yet on this device / Master.';}
+function applyPayCycle(){var sel=document.getElementById('payCycleSelect');var paid=document.getElementById('paidLabel');
+ if(!sel.value){paid.textContent='';return;}var p=sel.value.split('|');document.getElementById('fromDate').value=p[0];document.getElementById('toDate').value=p[1];
+ paid.textContent='Pay Cycle: '+fmtUK(p[0])+' - '+fmtUK(p[1])+'  →  Paid: '+fmtUK(p[2]);render();}
+function clearFilter(){document.getElementById('payCycleSelect').value='';document.getElementById('fromDate').value='';document.getElementById('toDate').value='';document.getElementById('teamFilter').value='';document.getElementById('personFilter').value='';document.getElementById('paidLabel').textContent='';render();}
+function setToday(){document.getElementById('payCycleSelect').value='';document.getElementById('fromDate').value=today();document.getElementById('toDate').value=today();document.getElementById('paidLabel').textContent='';render();}
+function csvDownload(name,lines){var blob=new Blob([lines.join('\n')],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function q(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+function exportTotals(){var rows=filteredRows();var lines=['Team,Person,Days Worked,Days Not Present,Original Hours,Manager Corrected Hours,Difference,From,To'];
+ for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var mine=rows.filter(function(s){return s.team===ti&&s.member===m;});
+  var o=mine.reduce(function(a,s){return a+(s.original.exists&&!s.original.absent?+s.original.hours||0:0);},0);
+  var e=mine.reduce(function(a,s){return a+(s.effective.absent?0:+s.effective.hours||0);},0);
+  lines.push([q('Team '+ti),q(m),mine.filter(function(s){return!s.effective.absent;}).length,mine.filter(function(s){return s.effective.absent;}).length,o.toFixed(2),e.toFixed(2),(e-o).toFixed(2),q(document.getElementById('fromDate').value),q(document.getElementById('toDate').value)].join(','));});}
+ csvDownload('perfect-clean-totals-corrected.csv',lines);}
+function exportLog(){var lines=['Date,Team,Person,Original In,Original Out,Original Hours,Original Absent,Corrected In,Corrected Out,Corrected Hours,Corrected Absent,Effective Hours,Amended,Manager,Correction Date Time,Reason'];
+ filteredRows().slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(s){lines.push([q(s.date),q('Team '+s.team),q(s.member),q(s.original.in),q(s.original.out),(+s.original.hours||0).toFixed(2),s.original.absent?'Yes':'No',q(s.amended?s.effective.in:''),q(s.amended?s.effective.out:''),s.amended?(+s.effective.hours||0).toFixed(2):'',s.amended?(s.effective.absent?'Yes':'No'):'',(+s.effective.hours||0).toFixed(2),s.amended?'MANAGEMENT AMENDMENT':'No',q(s.amended?s.amendment.manager:''),q(s.amended?s.amendment.created_at:''),q(s.amended?s.amendment.reason:'')].join(','));});
+ csvDownload('perfect-clean-daily-log-corrected.csv',lines);}
+function exportAudit(){var lines=['Recorded,Type,Team,Person,Working Date,Changed From In,Changed From Out,Changed From Hours,Changed To In,Changed To Out,Changed To Hours,Manager,Reason'];
+ AUDIT.forEach(function(a){lines.push([q(a.created_at),q(a.eventType),q('Team '+a.team),q(a.member),q(a.date),q(a.originalIn),q(a.originalOut),(+a.originalHours||0).toFixed(2),q(a.newIn),q(a.newOut),(+a.newHours||0).toFixed(2),q(a.manager),q(a.reason)].join(','));});
+ csvDownload('perfect-clean-audit-trail.csv',lines);}
+function fillManualPeople(){var ti=document.getElementById('mTeam').value;var sel=document.getElementById('mPerson');sel.innerHTML='';TEAMS[ti].forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);});}
+function recalcManual(){var absent=document.getElementById('mAbsent').checked;document.getElementById('mHours').value=absent?'0.00':(mins(document.getElementById('mIn').value,document.getElementById('mOut').value)/60).toFixed(2);}
+function saveCorrection(idx){var s=EDIT_ROWS[idx];if(!s)return;
+ var payload={team:s.team,member:s.member,date:s.date,
+  amendedIn:document.getElementById('edit-in-'+idx).value,amendedOut:document.getElementById('edit-out-'+idx).value,
+  amendedHours:document.getElementById('edit-hours-'+idx).value,absent:document.getElementById('edit-absent-'+idx).checked,
+  reason:document.getElementById('edit-reason-'+idx).value.trim()};
+ saveAmendment(payload,s);}
+function addManual(){var payload={team:+document.getElementById('mTeam').value,member:document.getElementById('mPerson').value,date:document.getElementById('mDate').value||today(),
+ amendedIn:document.getElementById('mIn').value,amendedOut:document.getElementById('mOut').value,amendedHours:document.getElementById('mHours').value,
+ absent:document.getElementById('mAbsent').checked,reason:document.getElementById('mReason').value.trim()};
+ var existing=effectiveRows().filter(function(s){return s.team===payload.team&&s.member===payload.member&&s.date===payload.date;})[0]||null;
+ saveAmendment(payload,existing);}
+function saveAmendment(payload,existing){
+ if(!managerUnlocked()){alert('Unlock Manager Access first. Only authorised management can amend hours.');return;}
+ if(!payload.absent&&(!payload.amendedIn||!payload.amendedOut)){alert('Enter corrected Clock In and Clock Out, or tick Not Present.');return;}
+ payload.manager=managerName();
+ var finishLocal=function(msg){
+   var now=new Date().toISOString();
+   var original=existing?existing.original:{exists:false,in:'',out:'',hours:0,absent:false};
+   var prev=existing&&existing.amendment?{in:existing.amendment.amendedIn,out:existing.amendment.amendedOut,hours:existing.amendment.amendedHours,absent:existing.amendment.amendedAbsent}:original;
+   var amend={id:'local-'+Date.now(),team:payload.team,member:payload.member,date:payload.date,
+    originalIn:original.in||'',originalOut:original.out||'',originalHours:+original.hours||0,originalAbsent:!!original.absent,
+    amendedIn:payload.absent?'':payload.amendedIn,amendedOut:payload.absent?'':payload.amendedOut,
+    amendedHours:payload.absent?0:+payload.amendedHours||0,amendedAbsent:!!payload.absent,manager:payload.manager,reason:payload.reason,created_at:now};
+   try{var arr=localAmendments();arr.push(amend);localStorage.setItem('pc-amendments',JSON.stringify(arr));
+    var audit=localAudit();audit.push({id:'local-audit-'+Date.now(),eventType:'management_amendment',team:payload.team,member:payload.member,date:payload.date,
+     originalIn:prev.in||'',originalOut:prev.out||'',originalHours:+prev.hours||0,originalAbsent:!!prev.absent,
+     newIn:amend.amendedIn,newOut:amend.amendedOut,newHours:amend.amendedHours,newAbsent:amend.amendedAbsent,manager:payload.manager,reason:payload.reason,created_at:now});
+    localStorage.setItem('pc-audit',JSON.stringify(audit));}catch(e){}
+   alert(msg);loadData();};
+ if(location.protocol!=='http:'&&location.protocol!=='https:'){finishLocal('Management amendment saved on this device. Host on Netlify to synchronise it to the team form.');return;}
+ fetch('/api/amendments',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(payload)})
+ .then(function(r){return r.json().catch(function(){return{};}).then(function(data){return{ok:r.ok,status:r.status,data:data};});})
+ .then(function(res){
+   if(res.ok){alert('MANAGEMENT AMENDMENT saved for Team '+payload.team+' - '+payload.member+' - '+fmtUK(payload.date)+'. Original preserved. Team will see corrected hours underneath their original.');loadData();}
+   else if(res.status===401){alert('Manager PIN incorrect or not authorised on Netlify. Check MANAGER_PIN secret matches the PIN you unlocked with. Correction was NOT saved.');}
+   else if(res.status===501){finishLocal('Master database not connected yet, so amendment saved on this device only. Deploy on Netlify so Netlify Database is provisioned to synchronise.');}
+   else{alert('Could not save amendment: '+((res.data&&res.data.error)||res.status));}
+ }).catch(function(){finishLocal('No connection to Netlify Master, so amendment saved on this device only. Reconnect and save again to synchronise to the team.');});}
+document.addEventListener('DOMContentLoaded',function(){
+ var pf=document.getElementById('personFilter');
+ for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent='Team '+ti+' - '+m;pf.appendChild(o);});}
+ document.getElementById('mDate').value=today();
+ try{document.getElementById('managerName').value=managerName();}catch(e){}
+ fillManualPeople();updateManagerStatus();loadData();});
+</script>
+<script>
+function pcTeamLinkUrl(ti){var base=location.href.split('?')[0].split('#')[0];base=base.substring(0,base.lastIndexOf('/')+1);return base+'team-'+ti+'.html';}
+function pcCopyText(text,msg){function done(){alert(msg||'Copied');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){pcFallbackCopy(text);done();});}
+ else{pcFallbackCopy(text);done();}}
+function pcFallbackCopy(text){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+function copyTeamLink(ti){pcCopyText(pcTeamLinkUrl(ti),'Team '+ti+' link copied');}
+function shareTeamWhatsApp(ti){var names=TEAMS[ti].join(', ');var text='Perfect Clean Team '+ti+' ('+names+') - fill in your hours here: '+pcTeamLinkUrl(ti);window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
+function pcAssignIds(){var map={'Manager Access':'managerAccess','Filter':'filters','Today - Who Has Entered?':'todayCard','Totals Per Person':'totalsCard','Team Hours - Original, Then Manager\'s Edited Hours Underneath':'teamHoursCard','Daily Log - Original vs Corrected':'dailyLogCard','Add Missing Shift / Correct a Shift Manually':'manualCard','Audit Trail - Permanent Record':'auditCard','Team Form Links':'teamLinksCard'};
+ document.querySelectorAll('.card').forEach(function(card){var h=card.querySelector('h2');if(h&&map[h.textContent.trim()])card.id=map[h.textContent.trim()];});}
+function renderDashboard(rows,all){var wrap=document.getElementById('teamLinkCards');if(!wrap)return;all=all||effectiveRows();var t=today();var submitted=0,missing=0,teamsComplete=0,html='';
+ for(var ti=1;ti<=5;ti++){var complete=true;var people='';
+  TEAMS[ti].forEach(function(m){var s=all.filter(function(x){return x.team===ti&&x.member===m&&x.date===t;})[0];var status='';
+   if(!s){missing++;complete=false;status='<span class="pill no">Not entered</span>';}
+   else{submitted++;if(s.effective.absent)status='<span class="pill abs">Not present</span>';else status='<span class="pill yes">Entered</span><br><b>'+esc(fmtEntry(s.effective,true))+'</b>';if(s.amended)status+='<br><span class="pill amend">HOURS CORRECTED</span>';}
+   people+='<div class="pc-person"><b>'+esc(m)+'</b><div class="pc-status">'+status+'</div></div>';});
+  if(complete)teamsComplete++;
+  html+='<div class="pc-team-card"><h3>Team '+ti+'</h3><div class="pc-members">'+esc(TEAMS[ti].join(', '))+'</div>'+people+
+   '<div class="pc-actions"><a class="pc-btn wide" href="team-'+ti+'.html" target="_blank" rel="noopener">Open Team Form</a>'+
+   '<button type="button" class="secondary" onclick="copyTeamLink('+ti+')">Copy Link</button>'+
+   '<button type="button" class="wa" onclick="shareTeamWhatsApp('+ti+')">WhatsApp</button></div>'+
+   '<div class="pc-link">team-'+ti+'.html</div></div>';}
+ wrap.innerHTML=html;
+ var a=document.getElementById('kpiSubmitted'),b=document.getElementById('kpiMissing'),c=document.getElementById('kpiTeams'),d=document.getElementById('kpiAmendments');
+ if(a)a.textContent=submitted+'/10';if(b)b.textContent=missing;if(c)c.textContent=teamsComplete+'/5';if(d)d.textContent=(typeof AMENDMENTS!=='undefined'?AMENDMENTS.length:0);}
+pcAssignIds();
+try{renderDashboard([],effectiveRows());}catch(e){}
+</script>
+<script id="pc-permanent-database-master">
+/* Permanent Netlify Database controls + end-of-month invoice review. */
+var pcMasterInvoices=[], pcMasterAmendmentFlushing=false;
+function pcMasterHash(str){var h=2166136261;str=String(str);for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16)+'-'+str.length;}
+function pcMasterCreateCards(){
+  if(document.getElementById('databaseCard'))return;
+  var dashboard=document.getElementById('dashboardHome');
+  var database=document.createElement('div');database.className='card no-print';database.id='databaseCard';
+  database.innerHTML='<h2>Permanent Database Storage - Netlify Database</h2>'+
+    '<p class="muted">GitHub and static hosting alone do not store records. Team hours, Clock In / Clock Out, manager amendments, pay cycles, invoice rates, monthly invoices, settings and audit history save server-side to <b>Netlify Database</b> through the Netlify Function API. Browser storage is only an offline queue/cache.</p>'+
+    '<div id="databaseHealth" class="banner">Checking central database...</div>'+
+    '<button type="button" onclick="pcMasterLoadHealth()">Check Database</button> '+
+    '<button type="button" class="secondary" onclick="pcMasterDownloadBackup()">Download Database Backup JSON</button> '+
+    '<label style="display:inline-block;margin-left:8px">Restore Backup <input type="file" id="databaseRestoreFile" accept="application/json,.json"></label>'+
+    '<p class="muted">Restore never overwrites existing original submissions, amendments, submission history or audit records. It inserts missing records and newer settings/records only. Manager PIN must be set in Netlify environment variables as <b>MANAGER_PIN</b>.</p>';
+  var invoices=document.createElement('div');invoices.className='card';invoices.id='invoiceCard';
+  invoices.innerHTML='<h2>End of Month Invoices - All Teams Monthly Hours</h2>'+
+    '<p class="muted">Teams submit separate monthly invoices for each person from Monthly Totals on their team sheet. Hours are checked in Netlify Database using original hours plus manager corrected hours where amended.</p>'+
+    '<div class="grid"><label>Invoice Month <input type="month" id="invoiceMonthFilter"></label></div>'+
+    '<button type="button" onclick="pcMasterLoadInvoices()">Refresh Invoices</button> '+
+    '<button type="button" class="secondary" onclick="pcMasterExportInvoices()">Export Invoices CSV</button>'+
+    '<div id="invoiceStatus" class="banner" style="margin-top:12px">Unlock manager access to load submitted invoices.</div>'+
+    '<div class="table-wrap"><table><thead><tr><th>Team</th><th>Person</th><th>Month</th><th>Period</th><th>Hours</th><th>Rate</th><th>Amount</th><th>Invoice No</th><th>Status</th><th>Submitted</th><th>Manager Action</th></tr></thead><tbody id="invoiceBody"></tbody></table></div>';
+  if(dashboard&&dashboard.parentNode){
+    dashboard.after(invoices);dashboard.after(database);
+  }else{
+    var wrap=document.querySelector('.wrap');if(wrap){wrap.appendChild(database);wrap.appendChild(invoices);}
+  }
+  var restore=document.getElementById('databaseRestoreFile');
+  if(restore)restore.addEventListener('change',pcMasterRestoreBackup);
+  var month=document.getElementById('invoiceMonthFilter');
+  if(month){month.value=today().slice(0,7);month.addEventListener('change',pcMasterLoadInvoices);}
+}
+async function pcMasterLoadHealth(){
+  var el=document.getElementById('databaseHealth');if(!el)return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:'){el.className='banner warn';el.textContent='Local file only: central Netlify Database is available when hosted on Netlify.';return;}
+  try{
+    var r=await fetch('/api/health',{cache:'no-store'});var data=await r.json();
+    if(!r.ok)throw new Error(data.database||data.error||('health '+r.status));
+    var c=data.counts||{};
+    el.className='banner ok';
+    el.textContent='✓ Netlify Database connected. Shifts: '+(c.shifts||0)+' · Submission history: '+(c.shift_submissions||0)+' · Amendments: '+(c.amendments||0)+' · Monthly invoices: '+(c.invoices||0)+' · Audit records: '+(c.audit_log||0)+' · Manager secret configured: '+(data.managerConfigured?'Yes':'NO - set MANAGER_PIN in Netlify');
+  }catch(e){el.className='banner warn';el.textContent='Central database not connected: '+e.message+'. Deploy on Netlify so Netlify Database is provisioned.';}
+}
+async function pcMasterDownloadBackup(){
+  if(!managerUnlocked()){alert('Unlock Manager Access first.');return;}
+  try{
+    var r=await fetch('/api/backup',{headers:authHeaders(),cache:'no-store'});
+    var data=await r.json();if(!r.ok)throw new Error(data.error||('backup '+r.status));
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='perfect-clean-database-backup-'+today()+'.json';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+    alert('Database backup downloaded. Store it safely outside Netlify.');
+  }catch(e){alert('Backup failed: '+e.message);}
+}
+async function pcMasterRestoreBackup(event){
+  var file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!managerUnlocked()){alert('Unlock Manager Access first.');event.target.value='';return;}
+  if(!confirm('Restore this database backup? Existing original records will not be overwritten. Missing records will be inserted.')){event.target.value='';return;}
+  try{
+    var backup=JSON.parse(await file.text());backup.manager=managerName();
+    var r=await fetch('/api/restore',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(backup)});
+    var data=await r.json();if(!r.ok)throw new Error(data.error||('restore '+r.status));
+    alert('Restore complete. Inserted/restored: '+JSON.stringify(data.restored));
+    pcMasterLoadHealth();pcMasterLoadInvoices();loadData();
+  }catch(e){alert('Restore failed: '+e.message);}
+  event.target.value='';
+}
+function pcMasterLatestInvoices(){
+  var map={};
+  pcMasterInvoices.forEach(function(inv){
+    var key=inv.team+'|'+inv.member+'|'+inv.month+'|'+inv.periodStart+'|'+inv.periodEnd;
+    if(!map[key]||inv.id>map[key].id)map[key]=inv;
+  });
+  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return a.team-b.team||a.member.localeCompare(b.member);});
+}
+function pcMasterRenderInvoices(){
+  var body=document.getElementById('invoiceBody');if(!body)return;
+  var rows=pcMasterLatestInvoices();
+  if(!rows.length){body.innerHTML='<tr><td colspan="11">No monthly invoices submitted for this month yet.</td></tr>';return;}
+  body.innerHTML=rows.map(function(inv){
+    return '<tr><td>Team '+inv.team+'</td><td><b>'+esc(inv.member)+'</b></td><td>'+esc(inv.month)+'</td>'+
+      '<td>'+fmtUK(inv.periodStart)+' - '+fmtUK(inv.periodEnd)+'</td><td>'+(+inv.hours).toFixed(2)+'</td>'+
+      '<td>£'+(+inv.rate).toFixed(2)+'</td><td><b>£'+(+inv.amount).toFixed(2)+'</b></td><td>'+esc(inv.invoiceNumber)+'</td>'+
+      '<td><b>'+esc(inv.status)+'</b></td><td>'+esc(fmtDT(inv.submitted_at))+'</td>'+
+      '<td><select id="invoiceStatus-'+inv.id+'">'+
+      ['submitted','approved','paid','rejected'].map(function(s){return '<option value="'+s+'"'+(s===inv.status?' selected':'')+'>'+s+'</option>';}).join('')+
+      '</select> <button type="button" class="secondary" onclick="pcMasterSaveInvoiceStatus('+inv.id+')">Save</button></td></tr>';
+  }).join('');
+}
+async function pcMasterLoadInvoices(){
+  var status=document.getElementById('invoiceStatus');if(!status)return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:'){status.className='banner warn';status.textContent='Local file only: monthly invoices load from Netlify Database when hosted on Netlify.';return;}
+  if(!managerUnlocked()){status.className='banner warn';status.textContent='Unlock manager access to load submitted monthly invoices.';return;}
+  var month=document.getElementById('invoiceMonthFilter')?document.getElementById('invoiceMonthFilter').value:'';
+  try{
+    var r=await fetch('/api/invoices'+(month?'?month='+encodeURIComponent(month):''),{headers:authHeaders(),cache:'no-store'});
+    var data=await r.json();if(!r.ok)throw new Error(data.error||('invoices '+r.status));
+    pcMasterInvoices=data.invoices||[];pcMasterRenderInvoices();
+    status.className='banner ok';status.textContent='✓ '+pcMasterLatestInvoices().length+' latest monthly invoice(s) loaded from central database.';
+  }catch(e){status.className='banner warn';status.textContent='Invoices not loaded: '+e.message;}
+}
+async function pcMasterSaveInvoiceStatus(id){
+  if(!managerUnlocked()){alert('Unlock Manager Access first.');return;}
+  var sel=document.getElementById('invoiceStatus-'+id);if(!sel)return;
+  try{
+    var r=await fetch('/api/invoices/status',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),
+      body:JSON.stringify({id:id,status:sel.value,manager:managerName()})});
+    var data=await r.json();if(!r.ok)throw new Error(data.error||('status '+r.status));
+    alert('Invoice status saved to central database: '+data.invoice.status);
+    pcMasterLoadInvoices();pcMasterLoadHealth();
+  }catch(e){alert('Invoice status not saved: '+e.message);}
+}
+function pcMasterExportInvoices(){
+  var rows=pcMasterLatestInvoices();
+  var lines=['Team,Person,Month,Period Start,Period End,Hours,Rate,Amount,Invoice Number,Status,Submitted'];
+  rows.forEach(function(inv){
+    lines.push([q('Team '+inv.team),q(inv.member),q(inv.month),q(inv.periodStart),q(inv.periodEnd),(+inv.hours).toFixed(2),(+inv.rate).toFixed(2),(+inv.amount).toFixed(2),q(inv.invoiceNumber),q(inv.status),q(inv.submitted_at)].join(','));
+  });
+  csvDownload('perfect-clean-monthly-invoices.csv',lines);
+}
+function pcMasterAmendmentQueue(){try{return JSON.parse(localStorage.getItem('pc-amendment-queue')||'[]');}catch(e){return[];}}
+function pcMasterWriteAmendmentQueue(q){try{localStorage.setItem('pc-amendment-queue',JSON.stringify(q));}catch(e){}}
+async function pcMasterFlushAmendments(showAlert){
+  if(pcMasterAmendmentFlushing)return;
+  var q=pcMasterAmendmentQueue();if(!q.length)return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+  if(navigator.onLine===false){if(showAlert)alert('Offline: management amendment is queued on this device and will sync automatically.');return;}
+  pcMasterAmendmentFlushing=true;
+  try{
+    while(true){
+      q=pcMasterAmendmentQueue();if(!q.length)break;
+      var entry=q[0];
+      var r=await fetch('/api/amendments',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(entry.payload),keepalive:true});
+      var data=await r.json().catch(function(){return{};});
+      if(!r.ok)throw new Error(data.error||('amendment '+r.status));
+      q=pcMasterAmendmentQueue().filter(function(e){return e.id!==entry.id;});pcMasterWriteAmendmentQueue(q);
+      try{
+        var local=localAmendments().filter(function(a){return a.id!=='queued-'+entry.payload.idempotencyKey;});
+        localStorage.setItem('pc-amendments',JSON.stringify(local));
+      }catch(e){}
+      if(showAlert)alert('✓ Management amendment saved to central database. Team form will show the corrected hours.');
+    }
+    loadData();
+  }catch(e){
+    if(showAlert)alert('Management amendment is NOT confirmed by the central database yet: '+e.message+'\n\nIt is queued on this device and will retry automatically. Check MANAGER_PIN in Netlify matches the PIN entered here.');
+  }finally{pcMasterAmendmentFlushing=false;}
+}
+saveAmendment=function(payload,existing){
+  if(!managerUnlocked()){alert('Unlock Manager Access first. Only authorised management can amend hours.');return;}
+  if(!payload.absent&&(!payload.amendedIn||!payload.amendedOut)){alert('Enter corrected Clock In and Clock Out, or tick Not Present.');return;}
+  payload.manager=managerName();
+  var previousId=existing&&existing.amendment?(existing.amendment.id||existing.amendment.created_at):'';
+  payload.idempotencyKey='amendment:'+pcMasterHash(JSON.stringify([payload.team,payload.member,payload.date,payload.amendedIn,payload.amendedOut,payload.amendedHours,payload.absent,payload.manager,payload.reason,previousId]));
+  var q=pcMasterAmendmentQueue();
+  if(!q.filter(function(e){return e.payload.idempotencyKey===payload.idempotencyKey;}).length){
+    q.push({id:'amend-'+Date.now()+'-'+pcMasterHash(payload.idempotencyKey),payload:payload,created_at:new Date().toISOString()});
+    pcMasterWriteAmendmentQueue(q);
+  }
+  try{
+    var original=existing?existing.original:{exists:false,in:'',out:'',hours:0,absent:false};
+    var local=localAmendments();
+    if(!local.filter(function(a){return a.id==='queued-'+payload.idempotencyKey;}).length){
+      local.push({id:'queued-'+payload.idempotencyKey,team:payload.team,member:payload.member,date:payload.date,
+        originalIn:original.in||'',originalOut:original.out||'',originalHours:+original.hours||0,originalAbsent:!!original.absent,
+        amendedIn:payload.absent?'':payload.amendedIn,amendedOut:payload.absent?'':payload.amendedOut,
+        amendedHours:payload.absent?0:+payload.amendedHours||0,amendedAbsent:!!payload.absent,
+        manager:payload.manager,reason:payload.reason,created_at:new Date().toISOString()});
+      localStorage.setItem('pc-amendments',JSON.stringify(local));
+    }
+  }catch(e){}
+  pcMasterFlushAmendments(true);
+};
+var pcMasterOriginalLoadData=loadData;
+loadData=function(){
+  pcMasterOriginalLoadData();
+  setTimeout(function(){pcMasterLoadHealth();pcMasterLoadInvoices();pcMasterFlushAmendments(false);},120);
+};
+var pcMasterOriginalUnlock=unlockManager;
+unlockManager=function(){pcMasterOriginalUnlock();setTimeout(function(){pcMasterLoadHealth();pcMasterLoadInvoices();pcMasterFlushAmendments(false);},150);};
+window.addEventListener('online',function(){pcMasterFlushAmendments(false);pcMasterLoadHealth();pcMasterLoadInvoices();});
+document.addEventListener('DOMContentLoaded',function(){pcMasterCreateCards();pcMasterLoadHealth();pcMasterLoadInvoices();});
+pcMasterCreateCards();
+setInterval(function(){
+  if(document.visibilityState==='visible'&&managerUnlocked()){pcMasterOriginalLoadData();pcMasterLoadHealth();pcMasterLoadInvoices();pcMasterFlushAmendments(false);}
+},30000);
+</script></body></html>
