@@ -124,7 +124,47 @@ th,td{border:1px solid var(--pc-line);padding:11px;text-align:left;vertical-alig
 input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;border:1px solid #b9cfe6;border-radius:12px;background:#f8fafc;color:#1e293b}
 #dbSaveStatus{margin-bottom:12px}
 #invoiceCard h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
-</style></head><body><header class="m-appbar"><button type="button" class="m-iconbtn" onclick="mobileNav('daily')" aria-label="Daily shift">‹</button><div class="m-title"><strong>Time &amp; Attendance</strong><span>Team 1 · Nicu, Mirabella</span></div><button type="button" class="m-iconbtn plus" onclick="mobileNav('monthly')" aria-label="Monthly totals">+</button></header><div class="wrap"><div class="pc-logo-strip"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></div>
+</style><style id="pc-mobile-readable">
+/* Phone readability: larger text, stronger contrast, nothing spilling off-screen */
+:root{--pc-muted:#46566a}
+html,body{overflow-x:hidden}
+.wrap>.pc-logo-strip+.card{display:none!important}
+.pc-logo-strip{padding:12px 16px 4px}.pc-logo-strip .pc-logo{width:min(260px,70%)}
+.m-appbar .m-title span{font-size:14px;color:#fff}
+.m-ring-label{display:none!important}
+.m-ring-wrap{width:min(76vw,320px);margin:6px auto 8px}
+#clockClock{font-size:clamp(28px,8vw,36px);font-weight:700}
+#clockAction{font-size:clamp(38px,11vw,52px)}
+#clockSub{font-size:16px;color:#fff}
+.m-clock-meta{font-size:16px;color:var(--pc-ink);font-weight:700;padding:14px 2px 16px;flex-wrap:wrap}
+.m-linkbtn{font-size:17px}
+.m-total-bar{padding:14px 16px;gap:4px 12px}
+.m-total-bar span{font-size:16px;font-weight:700}.m-total-bar strong{font-size:20px;width:100%}
+.m-person-block{padding:14px 16px 10px}
+.m-person-head{margin-bottom:6px}
+.m-person-head b{font-size:22px;font-weight:900}
+.m-person-head span{font-size:17px;padding:6px 12px;background:#e3f4ea;border-color:#9fd8b4;color:var(--pc-green-dark)}
+.m-clock-row{min-height:60px;padding:10px 0;grid-template-columns:auto 1fr auto;gap:14px;font-size:19px}
+.m-clock-row .lbl{font-weight:800}
+.m-clock-row .time{font-size:24px;font-weight:900;text-decoration:none;color:#1f6fb2}
+.m-clock-row .dur{font-size:18px;color:var(--pc-ink);font-weight:800}
+.m-instruction{font-size:15px;color:var(--pc-muted);font-weight:600}
+.muted{font-size:15px;color:var(--pc-muted)}
+label{font-size:17px}
+.row .name{font-size:22px}
+.row label{grid-template-columns:118px 1fr;font-size:18px;white-space:nowrap}
+input[type=time]{font-size:22px;font-weight:800;min-height:60px;color:var(--pc-navy)}
+input[type=date],select{font-size:18px;min-height:58px}
+input[type=checkbox]{width:30px;height:30px;flex:0 0 30px}
+.tot{font-size:22px}
+button{font-size:18px;min-height:60px}
+.banner{font-size:17px}
+.m-bottom-nav button{font-size:12px;min-height:70px;color:#fff}
+.m-bottom-nav button .ico{font-size:26px}
+th,td{font-size:16px}
+@media(max-width:380px){.m-clock-row{grid-template-columns:auto 1fr auto;font-size:18px}.m-clock-row .time{font-size:22px}.row label{grid-template-columns:106px 1fr}.m-total-bar strong{font-size:18px}.m-bottom-nav button{font-size:11px}input[type=time]{font-size:20px}}
+</style>
+</head><body><header class="m-appbar"><button type="button" class="m-iconbtn" onclick="mobileNav('daily')" aria-label="Daily shift">‹</button><div class="m-title"><strong>Time &amp; Attendance</strong><span>Team 1 · Nicu, Mirabella</span></div><button type="button" class="m-iconbtn plus" onclick="mobileNav('monthly')" aria-label="Monthly totals">+</button></header><div class="wrap"><div class="pc-logo-strip"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></div>
 <div class="card"><h1>Perfect Clean Ltd</h1><h2>Team 1 - Self Employed Timesheet</h2><div class="banner">Must be filled out each daily shift and sent when day is complete.</div><p class="muted">Hours are separate - each person claims individually. Never added as a team total.</p>
 <div class="tabs"><button id="tabBtnDaily" class="active" onclick="showTab('daily')">Daily Shift</button> <button id="tabBtnMonthly" onclick="showTab('monthly')">Monthly Totals</button></div></div>
 <div id="tabDaily"><section class="m-clock-card" id="clockCard">
