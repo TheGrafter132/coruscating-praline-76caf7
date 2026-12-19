@@ -801,4 +801,5 @@ document.addEventListener('DOMContentLoaded',function(){
 pcDbCreateStatus();pcDbCreateInvoiceCard();
 setInterval(function(){pcDbFlush();},20000);
 setInterval(function(){if(document.visibilityState==='visible'){pcDbLoadCentral(false);pcDbLoadInvoices();}},60000);
-</script></body></html>
+</script><script src="/update-check.js" defer></script>
+</body></html>

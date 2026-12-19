@@ -15,3 +15,8 @@
   for = "/perfect-clean-logo.png"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/update-check.js"
+  [headers.values]
+    Cache-Control = "no-cache"

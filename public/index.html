@@ -84,4 +84,5 @@ function teamUrl(ti){var base=location.href.split('?')[0].split('#')[0];base=bas
 function copyLink(ti){var text=teamUrl(ti);function done(){alert('Team '+ti+' link copied');}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback(text);done();});}else{fallback(text);done();}}
 function fallback(text){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
 function shareWhatsApp(ti){var text='Perfect Clean Team '+ti+' ('+TEAMS[ti].join(', ')+') - fill in your hours here: '+teamUrl(ti);window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
-</script></body></html>
+</script><script src="/update-check.js" defer></script>
+</body></html>
