@@ -2,6 +2,12 @@
   publish = "public"
   command = "echo Perfect Clean Netlify build"
 
+# Skip third-party library code when scanning for leaked secrets. A short
+# MANAGER_PIN can match ordinary text inside node_modules and block publishing.
+# The site's own files (public/ and netlify/functions/) are still scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_PATHS = "node_modules/**"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
