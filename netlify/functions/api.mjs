@@ -1,7 +1,7 @@
 // Perfect Clean - Netlify Function + Netlify Database permanent API
 // Static HTML is served from ./public. Central records are written server-side
 // to Netlify Database (Postgres). No database credentials are exposed to the
-// browser. Manager secret: MANAGER_PIN and/or ADMIN_TOKEN environment variable.
+// browser.
 
 import { getDatabase } from "@netlify/database";
 
@@ -102,25 +102,11 @@ async function ensureTables(db) {
   return ensurePromise;
 }
 
-function managerConfigured() {
-  return !!(envValue("MANAGER_PIN") || envValue("ADMIN_TOKEN"));
-}
-function managerOk(request) {
-  if (!managerConfigured()) return false;
-  const pin = request.headers.get("x-manager-pin") || "";
-  const token = request.headers.get("x-admin-token") || "";
-  const managerPin = envValue("MANAGER_PIN");
-  const adminToken = envValue("ADMIN_TOKEN");
-  return (!!managerPin && pin === managerPin) ||
-    (!!adminToken && (token === adminToken || pin === adminToken));
-}
-function managerGate(request) {
-  if (!managerConfigured()) {
-    return json({ error: "Manager secret not configured. Set MANAGER_PIN in Netlify Site configuration > Environment variables, then redeploy." }, 503);
-  }
-  if (!managerOk(request)) return json({ error: "Manager PIN required or incorrect" }, 401);
-  return null;
-}
+// The manager PIN lock was removed at the owner's request: Master and all
+// manager actions are open to anyone with the link.
+function managerConfigured() { return true; }
+function managerOk() { return true; }
+function managerGate() { return null; }
 
 function validDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;

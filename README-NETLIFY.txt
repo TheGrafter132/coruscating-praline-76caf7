@@ -60,14 +60,8 @@ EASIEST DEPLOY: GITHUB TO NETLIFY
    Build command: echo Perfect Clean Netlify build
    Functions directory: netlify/functions
 
-6. Before or immediately after first deploy, add environment variable:
-   MANAGER_PIN = your manager PIN
-
-   Netlify location:
-   Project configuration > Environment variables > Add a variable
-
-   Make sure the variable is available to Functions. Use the same PIN that
-   management enters on master.html.
+6. No manager PIN is needed. The Master dashboard opens without a lock,
+   so only share the master.html link with management.
 
 7. Deploy the production branch/main branch.
 8. Netlify automatically provisions Netlify Database because package.json
@@ -99,12 +93,12 @@ TEST AFTER DEPLOY
 -----------------
 1. Open /api/health
    It should show ok:true, database:"Netlify Database",
-   managerConfigured:true and record counts.
+   and record counts.
 
 2. Open one team page on a phone.
 3. Clock in/out and check it says saved to central database.
 4. Open Master on another device/browser.
-5. Unlock with manager name + MANAGER_PIN.
+5. Enter your manager name (recorded on corrections).
 6. Check Database shows Netlify Database connected.
 7. Make a manager amendment and confirm original + corrected hours both show.
 8. Submit/check an end-of-month invoice from a team page and Master.
@@ -116,7 +110,6 @@ From inside the unzipped folder:
 npm install
 npx netlify login
 npx netlify init
-npx netlify env:set MANAGER_PIN "your-manager-pin"
 npx netlify deploy --prod
 
 Do not delete the Netlify Database. Redeploying code does not delete saved

@@ -102,7 +102,7 @@ tr.amended td{background:#fff7ed!important}
 input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;border:1px solid #b9cfe6;border-radius:12px;background:#f8fafc;color:#1e293b}
 #dbSaveStatus{margin-bottom:12px}
 #invoiceCard h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
-</style></head><body><aside class="pc-sidebar no-print">
+</style><style id="pc-readable">.banner,.card:first-of-type .banner{color:#14243a!important}.banner.warn{color:#78350f!important}.banner.ok{color:#14532d!important}.muted{color:#475569}</style></head><body><aside class="pc-sidebar no-print">
 <div class="pc-brand"><div class="pc-logo">PC</div><div><strong>Perfect Clean</strong><span>Master Dashboard</span></div></div>
 <nav class="pc-nav">
 <a class="active" href="#dashboardHome">▦ Dashboard</a>
@@ -114,13 +114,12 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <a href="#databaseCard">⛉ Database</a>
 <a href="#manualCard">✎ Manager Amendment</a>
 <a href="#auditCard">⛉ Audit Trail</a>
-<a href="#teamLinksCard">↗ Team Links</a>
 </nav>
-<div class="pc-side-note"><b>Master only</b><br>Give each team only their own team link. Original hours stay preserved; manager corrections sit underneath.</div>
+<div class="pc-side-note"><b>Master only</b><br>Give each team only their own link.</div>
 </aside><div class="wrap">
 <div class="card"><div class="pc-logo-wrap"><span class="pc-logo-pill"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></span></div><h1>Perfect Clean Ltd - Master Dashboard</h1><h2>All Teams Hours - Teams 1 to 5</h2>
 <div id="status" class="banner">Loading hours...</div>
-<p class="muted"><b>Original submitted hours are preserved and never overwritten by management.</b> Manager corrections are saved separately underneath each team, labelled <span class="pill amend">MANAGEMENT AMENDMENT</span>, and totals / weekly / monthly / pay cycle / exports use the corrected hours where amended. Each person is separate.</p>
+<p class="muted">Original hours are never overwritten. Manager corrections are saved separately and used in totals and exports.</p>
 <button onclick="loadData()">↻ Refresh from Master</button>
 <button class="secondary" onclick="exportTotals()">Export Totals CSV</button>
 <button class="secondary" onclick="exportLog()">Export Daily Log CSV</button>
@@ -128,7 +127,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="secondary" onclick="window.print()">Print</button></div>
 
 <div class="card" id="dashboardHome">
-<div class="pc-section-head"><div><h2>Dashboard - All Teams Live</h2><p class="muted">See every team in one place, open a team form, copy that team’s individual link, or send the link by WhatsApp. Each person’s hours stay separate.</p></div><span class="pc-badge">● Live Master</span></div>
+<div class="pc-section-head"><div><h2>Dashboard - All Teams Live</h2></div><span class="pc-badge">● Live Master</span></div>
 <div class="pc-kpis">
 <div class="pc-kpi"><div class="label">Submitted Today</div><div class="value" id="kpiSubmitted">-</div><div class="sub">people entered or marked not present</div></div>
 <div class="pc-kpi"><div class="label">Not Entered</div><div class="value" id="kpiMissing">-</div><div class="sub">people still to enter today</div></div>
@@ -136,20 +135,15 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <div class="pc-kpi"><div class="label">Management Amendments</div><div class="value" id="kpiAmendments">-</div><div class="sub">permanent corrections recorded</div></div>
 </div>
 <h3>Individual Team Links</h3>
-<p class="muted">Share only the correct link with each team. Do not share this Master dashboard link with teams.</p>
+<p class="muted">Give each team only their own link.</p>
 <div id="teamLinkCards" class="pc-team-grid"><p class="muted">Loading team cards...</p></div>
 </div>
 
-<div class="card no-print"><h2>Manager Access</h2>
-<p class="muted" id="managerStatus">Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.</p>
+<div class="card no-print"><h2>Manager Name</h2>
+<p class="muted">Your name is recorded on every correction you save.</p>
 <div class="grid">
-<label>Manager Name <input type="text" id="managerName" placeholder="e.g. Contracts Manager name" autocomplete="name"></label>
-<label>Manager PIN <input type="password" id="managerPin" placeholder="Manager PIN" autocomplete="current-password"></label>
-</div>
-<button class="amend" onclick="unlockManager()">Unlock Manager Editing</button>
-<button class="secondary" onclick="lockManager()">Lock</button>
-<button class="secondary" onclick="changeManagerPin()">Change Local Manager PIN</button>
-<p class="muted">For real protection on Netlify, set secret <b>MANAGER_PIN</b> in Netlify Site configuration &gt; Environment variables, and protect master.html with Netlify access controls if required. The PIN entered here is sent to Netlify to check when saving a correction. On this device only, the first PIN you unlock with becomes the local manager PIN.</p></div>
+<label>Manager Name <input type="text" id="managerName" placeholder="Your name" autocomplete="name" oninput="saveManagerName()"></label>
+</div></div>
 
 <div class="card no-print"><h2>Filter</h2><div class="grid">
 <label>Pay Cycle - 2027 <select id="payCycleSelect" onchange="applyPayCycle()"><option value="">-- All dates / choose pay cycle --</option>
@@ -177,10 +171,10 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 
 <div class="card"><h2>Totals Per Person</h2><p class="muted" id="totalsNote"></p>
 <div class="table-wrap"><table><thead><tr><th>Team</th><th>Person</th><th>Days Worked</th><th>Days Not Present</th><th>Original Hours</th><th>Manager Corrected Hours</th><th>Difference</th><th>This Week Corrected</th><th>This Month Corrected</th></tr></thead><tbody id="totalsBody"></tbody></table></div>
-<p class="muted">Manager Corrected Hours is the effective total used for weekly, monthly, pay cycle and exports. Original Hours stays as submitted.</p></div>
+</div>
 
 <div class="card"><h2>Team Hours - Original, Then Manager's Edited Hours Underneath</h2>
-<p class="muted">For each team: original submitted hours first, then directly underneath, Manager's Edited Hours for the same employees and dates. Edit one employee without changing anyone else. Saving creates a new permanent amendment - it does not overwrite the original or previous amendments.</p>
+<p class="muted">Original hours first, with manager corrections underneath.</p>
 <div id="teamSections"></div></div>
 
 <div class="card"><h2>Daily Log - Original vs Corrected</h2>
@@ -188,7 +182,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <p class="muted" id="logNote"></p></div>
 
 <div class="card no-print"><h2>Add Missing Shift / Correct a Shift Manually</h2>
-<p class="muted">Manager only. This saves as a Management Amendment underneath the original. If there was no original submission, the original is shown as “No original submission” and the corrected entry becomes the effective hours.</p>
+<p class="muted">Saved as a manager correction. The original is kept.</p>
 <div class="grid">
 <label>Team <select id="mTeam" onchange="fillManualPeople()"><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
 <label>Person <select id="mPerson"></select></label>
@@ -201,13 +195,11 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="amend" onclick="addManual()">Save Management Amendment</button></div>
 
 <div class="card"><h2>Audit Trail - Permanent Record</h2>
-<p class="muted">Every team submission, re-submission and management amendment. Previous amendments are retained when a further correction is made.</p>
+<p class="muted">Every submission and correction, kept permanently.</p>
 <div class="table-wrap"><table><thead><tr><th>Recorded</th><th>Type</th><th>Team</th><th>Person</th><th>Working Date</th><th>Changed From</th><th>Changed To</th><th>Manager / Source</th><th>Reason</th></tr></thead><tbody id="auditBody"></tbody></table></div>
 <p class="muted" id="auditNote"></p></div>
 
-<div class="card no-print"><h2>Team Form Links</h2>
-<p class="muted">Give each team only their own link. Do not give teams this Master link. Teams see original + corrected hours on their form, read-only.</p>
-<p><a href="team-1.html">Team 1 - Nicu, Mirabella</a> &nbsp; <a href="team-2.html">Team 2 - Mihaela, Nicolae</a> &nbsp; <a href="team-3.html">Team 3 - John, Biblica</a> &nbsp; <a href="team-4.html">Team 4 - Mihaita, Somna</a> &nbsp; <a href="team-5.html">Team 5 - Tiberiu, Constansa</a></p></div>
+
 </div>
 <script>
 var TEAMS={1:["Nicu","Mirabella"],2:["Mihaela","Nicolae"],3:["John","Biblica"],4:["Mihaita","Somna"],5:["Tiberiu","Constansa"]};
@@ -218,23 +210,13 @@ function fmtDT(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d))return iso;
 function mins(a,b){if(!a||!b)return 0;var ap=a.split(':'),bp=b.split(':');var m=(+bp[0]*60+ +bp[1])-(+ap[0]*60+ +ap[1]);return m>0?m:0;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function keyOf(s){return s.team+'|'+s.member+'|'+s.date;}
-function hashPin(pin){var h=5381;for(var i=0;i<pin.length;i++){h=((h<<5)+h+pin.charCodeAt(i))>>>0;}return String(h);}
-function managerUnlocked(){try{return sessionStorage.getItem('pc-manager-unlocked')==='1'&&!!sessionStorage.getItem('pc-manager-name');}catch(e){return false;}}
-function managerName(){try{return sessionStorage.getItem('pc-manager-name')||localStorage.getItem('pc-manager-name')||'';}catch(e){return'';}}
-function managerPin(){try{return sessionStorage.getItem('pc-manager-pin')||'';}catch(e){return'';}}
-function updateManagerStatus(){var el=document.getElementById('managerStatus');if(managerUnlocked()){el.innerHTML='<span class="pill amend">MANAGER UNLOCKED</span> <b>'+esc(managerName())+'</b> can save corrections. Lock when finished.';}else{el.textContent='Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.';}}
-function unlockManager(){var name=document.getElementById('managerName').value.trim();var pin=document.getElementById('managerPin').value.trim();
- if(!name){alert('Enter manager name. This is recorded on every amendment.');return;}
- if(pin.length<4){alert('Enter manager PIN (at least 4 characters).');return;}
- if(!CLOUD_OK&&!CLOUD_AUTH_REQUIRED){var saved='';try{saved=localStorage.getItem('pc-manager-pin-hash')||'';}catch(e){}
-   if(saved&&saved!==hashPin(pin)){alert('Manager PIN incorrect for this device.');return;}
-   if(!saved){try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));}catch(e){} alert('Local manager PIN set on this device. Remember it. For Netlify, also set MANAGER_PIN environment variable to the same PIN.');}}
- try{sessionStorage.setItem('pc-manager-unlocked','1');sessionStorage.setItem('pc-manager-name',name);sessionStorage.setItem('pc-manager-pin',pin);localStorage.setItem('pc-manager-name',name);}catch(e){}
- document.getElementById('managerPin').value='';updateManagerStatus();render();loadData();}
-function lockManager(){try{sessionStorage.removeItem('pc-manager-unlocked');sessionStorage.removeItem('pc-manager-pin');}catch(e){}updateManagerStatus();render();}
-function changeManagerPin(){if(!managerUnlocked()){alert('Unlock manager editing first.');return;}var pin=prompt('New local manager PIN (at least 4 characters):');if(!pin||pin.length<4)return;
- try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));sessionStorage.setItem('pc-manager-pin',pin);}catch(e){}
- alert('Local manager PIN changed on this device. If hosted on Netlify, also change MANAGER_PIN environment variable there to match.');}
+function managerUnlocked(){return true;}
+function managerName(){var el=document.getElementById('managerName');var v=el&&el.value.trim();if(v)return v;try{return localStorage.getItem('pc-manager-name')||'Manager';}catch(e){return'Manager';}}
+function saveManagerName(){try{localStorage.setItem('pc-manager-name',document.getElementById('managerName').value.trim());}catch(e){}}
+function managerPin(){return'';}
+function updateManagerStatus(){}
+function unlockManager(){}
+function lockManager(){}
 function localOriginals(){var out=[];for(var ti=1;ti<=5;ti++){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');arr.forEach(function(s){out.push({team:ti,teamName:'Team '+ti,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'This device'});});}catch(e){}}
  try{var m=JSON.parse(localStorage.getItem('pc-master-shifts')||'[]');m.forEach(function(s){out.push({team:+s.team,teamName:'Team '+s.team,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'Master (this device)'});});}catch(e){}return out;}
 function localAmendments(){try{return JSON.parse(localStorage.getItem('pc-amendments')||'[]');}catch(e){return[];}}
@@ -262,7 +244,7 @@ function loadData(){var status=document.getElementById('status');status.classNam
   status.className='banner ok';status.textContent='✓ Connected to Netlify Master - '+cloud.length+' original entries, '+AMENDMENTS.length+' management amendments collected. Corrections persist after refresh.';
   render();
  }).catch(function(e){CLOUD_OK=false;CLOUD_AUTH_REQUIRED=(e.message==='401');ORIGINALS=mergeOriginals([],localOriginals());AMENDMENTS=mergeAmendments([],localAmendments());AUDIT=mergeAudit([],localAudit());
-  status.className='banner warn';status.textContent=(e.message==='401'?'Manager PIN / admin token required to read Netlify Master. Unlock manager editing above, then Refresh. Showing this device only.':'Master database not connected yet - showing only this device. Deploy on Netlify so Netlify Database is provisioned.');
+  status.className='banner warn';status.textContent='Could not reach the central database - showing hours saved on this device only. Press Refresh to try again.';
   render();});}
 function latestAmendments(){var map={};AMENDMENTS.forEach(function(a){map[keyOf(a)]=a;});return map;}
 function effectiveRows(){var latest=latestAmendments();var map={};
@@ -312,7 +294,7 @@ function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById(
    teamRows.forEach(function(s){html+='<tr'+(s.amended?' class="amended"':'')+'><td>'+esc(fmtUK(s.date))+'</td><td><b>'+esc(s.member)+'</b></td><td>'+esc(s.original.exists?(s.original.in||'-'):'-')+'</td><td>'+esc(s.original.exists?(s.original.out||'-'):'-')+'</td><td><b>'+(s.original.exists?(+s.original.hours||0).toFixed(2):'-')+'</b></td><td>'+(s.original.exists?(s.original.absent?'<span class="pill abs">Not present</span>':'Submitted'):'No original submission')+(s.amended?' <span class="pill amend">HOURS CORRECTED BELOW</span>':'')+'</td></tr>';});
    html+='</tbody></table></div>';}
   html+='<h3>Manager\'s Edited Hours - Team '+ti+'</h3>';
-  html+='<p class="muted">Directly underneath Team '+ti+' original hours. '+(managerUnlocked()?'Edit individual employees and Save Correction.':'Locked - unlock Manager Access above to edit.')+' Corrected hours are read-only for team members.</p>';
+  html+='<p class="muted">Directly underneath Team '+ti+' original hours. '+'Change a person\'s hours and press Save Correction.</p>';
   if(!teamRows.length)html+='<p class="muted">No entries to amend in this filter. Use Add Missing Shift below if management needs to add one.</p>';
   else{html+='<div class="table-wrap"><table><thead><tr><th>Date / Person</th><th>Original</th><th>Edited In</th><th>Edited Out</th><th>Edited Hours</th><th>Not Present</th><th>Reason</th><th>Save</th></tr></thead><tbody>';
    teamRows.forEach(function(s){var idx=EDIT_ROWS.length;EDIT_ROWS.push(s);
@@ -394,7 +376,7 @@ function saveAmendment(payload,existing){
  .then(function(r){return r.json().catch(function(){return{};}).then(function(data){return{ok:r.ok,status:r.status,data:data};});})
  .then(function(res){
    if(res.ok){alert('MANAGEMENT AMENDMENT saved for Team '+payload.team+' - '+payload.member+' - '+fmtUK(payload.date)+'. Original preserved. Team will see corrected hours underneath their original.');loadData();}
-   else if(res.status===401){alert('Manager PIN incorrect or not authorised on Netlify. Check MANAGER_PIN secret matches the PIN you unlocked with. Correction was NOT saved.');}
+   
    else if(res.status===501){finishLocal('Master database not connected yet, so amendment saved on this device only. Deploy on Netlify so Netlify Database is provisioned to synchronise.');}
    else{alert('Could not save amendment: '+((res.data&&res.data.error)||res.status));}
  }).catch(function(){finishLocal('No connection to Netlify Master, so amendment saved on this device only. Reconnect and save again to synchronise to the team.');});}
@@ -442,19 +424,19 @@ function pcMasterCreateCards(){
   var dashboard=document.getElementById('dashboardHome');
   var database=document.createElement('div');database.className='card no-print';database.id='databaseCard';
   database.innerHTML='<h2>Permanent Database Storage - Netlify Database</h2>'+
-    '<p class="muted">GitHub and static hosting alone do not store records. Team hours, Clock In / Clock Out, manager amendments, pay cycles, invoice rates, monthly invoices, settings and audit history save server-side to <b>Netlify Database</b> through the Netlify Function API. Browser storage is only an offline queue/cache.</p>'+
+    '<p class="muted">All hours, corrections and invoices are saved in the central database.</p>'+
     '<div id="databaseHealth" class="banner">Checking central database...</div>'+
     '<button type="button" onclick="pcMasterLoadHealth()">Check Database</button> '+
     '<button type="button" class="secondary" onclick="pcMasterDownloadBackup()">Download Database Backup JSON</button> '+
     '<label style="display:inline-block;margin-left:8px">Restore Backup <input type="file" id="databaseRestoreFile" accept="application/json,.json"></label>'+
-    '<p class="muted">Restore never overwrites existing original submissions, amendments, submission history or audit records. It inserts missing records and newer settings/records only. Manager PIN must be set in Netlify environment variables as <b>MANAGER_PIN</b>.</p>';
+    '<p class="muted">Restoring a backup only adds missing records. It never overwrites existing ones.</p>';
   var invoices=document.createElement('div');invoices.className='card';invoices.id='invoiceCard';
   invoices.innerHTML='<h2>End of Month Invoices - All Teams Monthly Hours</h2>'+
-    '<p class="muted">Teams submit separate monthly invoices for each person from Monthly Totals on their team sheet. Hours are checked in Netlify Database using original hours plus manager corrected hours where amended.</p>'+
+    '<p class="muted">Each person sends their own monthly invoice from their team form.</p>'+
     '<div class="grid"><label>Invoice Month <input type="month" id="invoiceMonthFilter"></label></div>'+
     '<button type="button" onclick="pcMasterLoadInvoices()">Refresh Invoices</button> '+
     '<button type="button" class="secondary" onclick="pcMasterExportInvoices()">Export Invoices CSV</button>'+
-    '<div id="invoiceStatus" class="banner" style="margin-top:12px">Unlock manager access to load submitted invoices.</div>'+
+    '<div id="invoiceStatus" class="banner" style="margin-top:12px">Loading invoices...</div>'+
     '<div class="table-wrap"><table><thead><tr><th>Team</th><th>Person</th><th>Month</th><th>Period</th><th>Hours</th><th>Rate</th><th>Amount</th><th>Invoice No</th><th>Status</th><th>Submitted</th><th>Manager Action</th></tr></thead><tbody id="invoiceBody"></tbody></table></div>';
   if(dashboard&&dashboard.parentNode){
     dashboard.after(invoices);dashboard.after(database);
@@ -474,7 +456,7 @@ async function pcMasterLoadHealth(){
     if(!r.ok)throw new Error(data.database||data.error||('health '+r.status));
     var c=data.counts||{};
     el.className='banner ok';
-    el.textContent='✓ Netlify Database connected. Shifts: '+(c.shifts||0)+' · Submission history: '+(c.shift_submissions||0)+' · Amendments: '+(c.amendments||0)+' · Monthly invoices: '+(c.invoices||0)+' · Audit records: '+(c.audit_log||0)+' · Manager secret configured: '+(data.managerConfigured?'Yes':'NO - set MANAGER_PIN in Netlify');
+    el.textContent='✓ Netlify Database connected. Shifts: '+(c.shifts||0)+' · Submission history: '+(c.shift_submissions||0)+' · Amendments: '+(c.amendments||0)+' · Monthly invoices: '+(c.invoices||0)+' · Audit records: '+(c.audit_log||0)+'';
   }catch(e){el.className='banner warn';el.textContent='Central database not connected: '+e.message+'. Deploy on Netlify so Netlify Database is provisioned.';}
 }
 async function pcMasterDownloadBackup(){
@@ -579,7 +561,7 @@ async function pcMasterFlushAmendments(showAlert){
     }
     loadData();
   }catch(e){
-    if(showAlert)alert('Management amendment is NOT confirmed by the central database yet: '+e.message+'\n\nIt is queued on this device and will retry automatically. Check MANAGER_PIN in Netlify matches the PIN entered here.');
+    if(showAlert)alert('Management amendment is NOT confirmed by the central database yet: '+e.message+'\n\nIt is queued on this device and will retry automatically.');
   }finally{pcMasterAmendmentFlushing=false;}
 }
 saveAmendment=function(payload,existing){

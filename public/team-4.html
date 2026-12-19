@@ -124,19 +124,19 @@ th,td{border:1px solid var(--pc-line);padding:11px;text-align:left;vertical-alig
 input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;border:1px solid #b9cfe6;border-radius:12px;background:#f8fafc;color:#1e293b}
 #dbSaveStatus{margin-bottom:12px}
 #invoiceCard h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
-</style></head><body><header class="m-appbar"><button type="button" class="m-iconbtn" onclick="mobileNav('daily')" aria-label="Daily shift">‹</button><div class="m-title"><strong>Time &amp; Attendance</strong><span>Team 4 · Mihaita, Somna</span></div><button type="button" class="m-iconbtn plus" onclick="mobileNav('monthly')" aria-label="Monthly totals">+</button></header><div class="wrap"><div class="pc-logo-strip"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></div>
-<div class="card"><h1>Perfect Clean Ltd</h1><h2>Team 4 - Self Employed Timesheet</h2><div class="banner">Must be filled out each daily shift and sent when day is complete.</div><p class="muted">Hours are separate - each person claims individually. Never added as a team total.</p>
-<div class="tabs"><button id="tabBtnDaily" class="active" onclick="showTab('daily')">Daily Shift</button> <button id="tabBtnMonthly" onclick="showTab('monthly')">Monthly Totals</button></div></div>
-<div id="tabDaily"><section class="m-clock-card" id="clockCard">
+</style><style id="pc-readable">.banner{color:#14243a!important}.banner.warn{color:#78350f!important}.banner.ok{color:#14532d!important}.muted{color:#475569}</style></head><body><header class="m-appbar"><button type="button" class="m-iconbtn" onclick="mobileNav('daily')" aria-label="Daily shift">‹</button><div class="m-title"><strong>Time &amp; Attendance</strong><span>Team 4 · Mihaita, Somna</span></div><button type="button" class="m-iconbtn plus" onclick="mobileNav('monthly')" aria-label="Monthly totals">+</button></header><div class="wrap"><section class="m-clock-card" id="clockCard">
 <div class="m-ring-wrap"><div class="m-ring"></div><span class="m-ring-label in" id="ringInLabel">--</span><span class="m-ring-label out" id="ringOutLabel">--</span><span class="m-ring-label loc" id="ringLocLabel"></span>
 <button type="button" id="clockCircle" class="m-clock-circle" onclick="clockNow()" aria-label="Clock in or out"><span id="clockClock">--:--</span><strong id="clockAction">Clock In</strong><small id="clockSub">Tap to clock in</small></button></div>
 <div class="m-clock-meta"><button type="button" class="m-linkbtn" onclick="mobileNav('monthly')">⇄ Monthly Totals</button><span>⌖ <span id="clockLocation">First Job Arrival</span></span></div>
 <div class="m-total-bar"><span>Total hours:</span><strong id="mobileTotals">Mihaita 0.00h · Somna 0.00h</strong></div>
 <div class="m-clock-rows" id="mobileClockRows"></div>
-<p class="m-instruction">Must be filled out each daily shift and sent when day is complete. Hours are separate for each person, never added as a team total.</p>
-</section><div class="card"><h2>Daily Shift Details</h2>
+
+</section><div class="pc-logo-strip"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></div>
+<div class="card"><h1>Perfect Clean Ltd</h1><h2>Team 4 - Self Employed Timesheet</h2><div class="banner">Must be filled out each daily shift and sent when day is complete.</div><p class="muted">Each person's hours are recorded separately.</p>
+<div class="tabs"><button id="tabBtnDaily" class="active" onclick="showTab('daily')">Daily Shift</button> <button id="tabBtnMonthly" onclick="showTab('monthly')">Monthly Totals</button></div></div>
+<div id="tabDaily"><div class="card"><h2>Daily Shift Details</h2>
 <label>Date <input type="date" id="date"></label>
-<label><input type="checkbox" id="together" checked> Team Together - ON: one member inputs time, all present members get same time. Untick for different times.</label>
+<label><input type="checkbox" id="together" checked> Team Together - everyone gets the same times. Untick to enter different times.</label>
 <label>Clock In Location <select id="inloc"><option>First Job Arrival</option><option>Tipping Site</option></select></label>
 <label>Clock Out Location <select id="outloc"><option>Last Job</option><option>Tipping Site</option><option>First Job Arrival</option></select></label>
 <div class="row"><div class="name">Mihaita</div><label>Clock In <input type="time" id="in-0" step="900"></label><label>Clock Out <input type="time" id="out-0" step="900"></label><label class="absent"><input type="checkbox" id="absent-0"> Not present that day</label><div class="tot" id="tot-0">0.00 hrs</div></div>
@@ -147,10 +147,10 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="wa" id="sendBtn" onclick="sendTeam()">Send When Day Is Complete (WhatsApp)</button><div id="waStatus" style="display:none;background:#dbe7f3;padding:10px;border-radius:8px;margin:8px 0;font-weight:600"></div>
 <p id="syncStatus" class="muted" style="font-weight:700;text-align:center"></p><a id="waLink" href="#" target="_blank" rel="noopener" onclick="openWhatsApp();return false;">Open WhatsApp</a>
 <div id="waBox"><p class="muted"><b>If WhatsApp did not open:</b> Tap Open WhatsApp above, or tap Copy Text, open WhatsApp, pick your contact, Paste.</p><textarea id="msgBox" readonly></textarea><button class="secondary" onclick="copyTeam()">Copy Text</button></div>
-<pre id="out" style="white-space:pre-wrap"></pre><button class="secondary" onclick="clearTeam()">Clear Today</button><button class="danger" onclick="clearAllSheet()">🗑 Delete All / Clear Sheet</button><p class="muted" style="text-align:center">Clear Sheet removes <b>saved shifts and pay cycle on this device only</b>. It does <b>not</b> delete original submissions, management amendments or the audit trail in Master.</p></div><div class="card" id="managerCardDaily"><h2>Manager's Corrected Hours</h2><p class="muted">Your original submitted hours for the selected date, with any management correction underneath. Corrected hours are <b>read-only</b> for team members.</p><div id="managerDaily" class="muted">Loading...</div><button class="secondary" onclick="loadAmendments()">↻ Check for Management Amendments</button></div></div>
+<pre id="out" style="white-space:pre-wrap"></pre><button class="secondary" onclick="clearTeam()">Clear Today</button><button class="danger" onclick="clearAllSheet()">🗑 Delete All / Clear Sheet</button><p class="muted" style="text-align:center">Clears this device only. Hours already sent to Master are kept.</p></div><div class="card" id="managerCardDaily"><h2>Manager's Corrected Hours</h2><p class="muted">Your hours for the selected date, with any manager correction underneath.</p><div id="managerDaily" class="muted">Loading...</div><button class="secondary" onclick="loadAmendments()">↻ Check for Management Amendments</button></div></div>
 <div id="tabMonthly" style="display:none"><div class="card"><h2>Monthly Totals - Team 4 - Each Person Separate</h2>
 <h2>Pay Cycles 2027 - Q1 to Q4</h2>
-<p class="muted">Pay Cycle: choose a 2027 pay cycle below to set the dates and paid date automatically. Only hours in this pay cycle count for Pay Cycle Total.</p>
+<p class="muted">Choose a pay cycle to fill in the dates automatically.</p>
 <label>Pay Cycle - 2027 <select id="payCycleSelect" onchange="applyPayCycle()"><option value="">-- Choose pay cycle --</option>
 <option value="2027-01-11|2027-02-14|2027-02-19">Q1 - 11.01 – 14.02 → Paid: 19.02.2027 (5 weeks)</option>
 <option value="2027-02-15|2027-03-14|2027-03-19">Q1 - 15.02 – 14.03 → Paid: 19.03.2027 (4 weeks)</option>
@@ -182,10 +182,10 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <tr><td><b>Q4</b></td><td>15.11 – 12.12</td><td>17.12.2027</td><td>4 weeks</td></tr>
 <tr><td><b>Q4</b></td><td>13.12 – 09.01.2028</td><td>14.01.2028</td><td>4 weeks</td></tr>
 </tbody></table></div>
-<p class="muted">All 2027 pay cycles. Pick one above to set Pay Cycle Start / End and Paid date automatically.</p>
+
 
 <button class="secondary" onclick="syncAllToMaster()">Send All Saved Hours to Master</button><label>Month <input type="month" id="monthPick"></label>
-<div class="table-wrap"><table><thead><tr><th>Person</th><th>Daily</th><th>Weekly</th><th>Monthly</th><th>Pay Cycle</th></tr></thead><tbody id="monthlyBody"></tbody></table></div><h2 style="margin-top:18px">Manager's Edited Hours</h2><p class="muted">Management corrections underneath your original submitted hours. Weekly, Monthly and Pay Cycle totals above use corrected hours where amended. Original hours are preserved. Corrected hours are <b>read-only</b>.</p><div id="managerMonthly" class="muted">Loading...</div></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Person</th><th>Daily</th><th>Weekly</th><th>Monthly</th><th>Pay Cycle</th></tr></thead><tbody id="monthlyBody"></tbody></table></div><h2 style="margin-top:18px">Manager's Edited Hours</h2><p class="muted">Totals above include any manager corrections.</p><div id="managerMonthly" class="muted">Loading...</div></div></div></div>
 <script>
 var TNAME='Team 4'; var TI=4; var MEMBERS=["Mihaita", "Somna"]; var together=true;
 var PAYCYCLES=[
@@ -280,7 +280,7 @@ function loadAmendments(){
   }).catch(function(){ renderManagerCorrections(); });
 }
 
-function showTab(which){ document.getElementById('tabDaily').style.display=(which==='daily')?'block':'none'; document.getElementById('tabMonthly').style.display=(which==='monthly')?'block':'none'; document.getElementById('tabBtnDaily').className=(which==='daily')?'active':''; document.getElementById('tabBtnMonthly').className=(which==='monthly')?'active':''; if(which==='monthly'){ renderMonthly(); loadAmendments(); } else { renderManagerCorrections(); loadAmendments(); } }
+function showTab(which){ var cc=document.getElementById('clockCard'); if(cc) cc.style.display=(which==='daily')?'':'none'; document.getElementById('tabDaily').style.display=(which==='daily')?'block':'none'; document.getElementById('tabMonthly').style.display=(which==='monthly')?'block':'none'; document.getElementById('tabBtnDaily').className=(which==='daily')?'active':''; document.getElementById('tabBtnMonthly').className=(which==='monthly')?'active':''; if(which==='monthly'){ renderMonthly(); loadAmendments(); } else { renderManagerCorrections(); loadAmendments(); } }
 function getShifts(){ try{ return JSON.parse(localStorage.getItem('pc-shifts-'+TI)||'[]'); }catch(e){ return []; } }
 function saveShift(showAlert){ var date=document.getElementById('date').value||today(); var il=''; var ol=''; try{ il=document.getElementById('inloc').value; ol=document.getElementById('outloc').value; }catch(e){} var arr=getShifts().filter(function(s){ return s.date!==date; }); var rows=[]; MEMBERS.forEach(function(m,i){ var absent=isAbsent(i); var a=document.getElementById('in-'+i).value, b=document.getElementById('out-'+i).value; var row=null; if(absent) row={date:date,member:m,in:'',out:'',hours:0,absent:true,inloc:'',outloc:''}; else if(a&&b) row={date:date,member:m,in:a,out:b,hours:+(mins(a,b)/60).toFixed(2),inloc:il,outloc:ol}; if(row){ rows.push(row); arr.push(row); } }); try{ localStorage.setItem('pc-shifts-'+TI, JSON.stringify(arr)); }catch(e){} renderMonthly(); syncToMaster(date,rows); renderManagerCorrections(); setTimeout(loadAmendments,900); if(showAlert) alert('Saved '+TNAME+' for '+date+' - each person separately.'); }
 function setSyncStatus(t){ var el=document.getElementById('syncStatus'); if(el) el.textContent=t; }
@@ -744,7 +744,7 @@ function pcDbCreateInvoiceCard(){
   var tab=document.getElementById('tabMonthly');if(!tab)return;
   var card=document.createElement('div');card.className='card';card.id='invoiceCard';
   card.innerHTML='<h2>End of Month Invoice - Submit Monthly Hours</h2>'+
-    '<p class="muted">Each person submits a separate monthly invoice. Hours are taken from Daily Shift / Monthly Totals and use manager corrected hours where an amendment exists. Submitted invoices save permanently to the central database for Master.</p>'+
+    '<p class="muted">Each person sends their own monthly invoice. Hours include any manager corrections.</p>'+
     '<label>Invoice Month <input type="month" id="invoiceMonth"></label>'+
     '<label>Period Start <input type="date" id="invoiceStart"></label>'+
     '<label>Period End <input type="date" id="invoiceEnd"></label>'+
