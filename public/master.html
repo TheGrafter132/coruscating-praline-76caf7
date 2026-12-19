@@ -140,16 +140,12 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <div id="teamLinkCards" class="pc-team-grid"><p class="muted">Loading team cards...</p></div>
 </div>
 
-<div class="card no-print"><h2>Manager Access</h2>
-<p class="muted" id="managerStatus">Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.</p>
+<div class="card no-print"><h2>Manager Name</h2>
+<p class="muted" id="managerStatus">Your name is recorded on every correction you save.</p>
 <div class="grid">
-<label>Manager Name <input type="text" id="managerName" placeholder="e.g. Contracts Manager name" autocomplete="name"></label>
-<label>Manager PIN <input type="password" id="managerPin" placeholder="Manager PIN" autocomplete="current-password"></label>
+<label>Manager Name <input type="text" id="managerName" placeholder="e.g. Contracts Manager name" autocomplete="name" onchange="unlockManager()"></label>
 </div>
-<button class="amend" onclick="unlockManager()">Unlock Manager Editing</button>
-<button class="secondary" onclick="lockManager()">Lock</button>
-<button class="secondary" onclick="changeManagerPin()">Change Local Manager PIN</button>
-<p class="muted">For real protection on Netlify, set secret <b>MANAGER_PIN</b> in Netlify Site configuration &gt; Environment variables, and protect master.html with Netlify access controls if required. The PIN entered here is sent to Netlify to check when saving a correction. On this device only, the first PIN you unlock with becomes the local manager PIN.</p></div>
+</div>
 
 <div class="card no-print"><h2>Filter</h2><div class="grid">
 <label>Pay Cycle - 2027 <select id="payCycleSelect" onchange="applyPayCycle()"><option value="">-- All dates / choose pay cycle --</option>
@@ -218,23 +214,12 @@ function fmtDT(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d))return iso;
 function mins(a,b){if(!a||!b)return 0;var ap=a.split(':'),bp=b.split(':');var m=(+bp[0]*60+ +bp[1])-(+ap[0]*60+ +ap[1]);return m>0?m:0;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function keyOf(s){return s.team+'|'+s.member+'|'+s.date;}
-function hashPin(pin){var h=5381;for(var i=0;i<pin.length;i++){h=((h<<5)+h+pin.charCodeAt(i))>>>0;}return String(h);}
-function managerUnlocked(){try{return sessionStorage.getItem('pc-manager-unlocked')==='1'&&!!sessionStorage.getItem('pc-manager-name');}catch(e){return false;}}
-function managerName(){try{return sessionStorage.getItem('pc-manager-name')||localStorage.getItem('pc-manager-name')||'';}catch(e){return'';}}
-function managerPin(){try{return sessionStorage.getItem('pc-manager-pin')||'';}catch(e){return'';}}
-function updateManagerStatus(){var el=document.getElementById('managerStatus');if(managerUnlocked()){el.innerHTML='<span class="pill amend">MANAGER UNLOCKED</span> <b>'+esc(managerName())+'</b> can save corrections. Lock when finished.';}else{el.textContent='Locked. Only authorised management can save corrections. Teams can view corrections on their own form, read-only.';}}
-function unlockManager(){var name=document.getElementById('managerName').value.trim();var pin=document.getElementById('managerPin').value.trim();
- if(!name){alert('Enter manager name. This is recorded on every amendment.');return;}
- if(pin.length<4){alert('Enter manager PIN (at least 4 characters).');return;}
- if(!CLOUD_OK&&!CLOUD_AUTH_REQUIRED){var saved='';try{saved=localStorage.getItem('pc-manager-pin-hash')||'';}catch(e){}
-   if(saved&&saved!==hashPin(pin)){alert('Manager PIN incorrect for this device.');return;}
-   if(!saved){try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));}catch(e){} alert('Local manager PIN set on this device. Remember it. For Netlify, also set MANAGER_PIN environment variable to the same PIN.');}}
- try{sessionStorage.setItem('pc-manager-unlocked','1');sessionStorage.setItem('pc-manager-name',name);sessionStorage.setItem('pc-manager-pin',pin);localStorage.setItem('pc-manager-name',name);}catch(e){}
- document.getElementById('managerPin').value='';updateManagerStatus();render();loadData();}
-function lockManager(){try{sessionStorage.removeItem('pc-manager-unlocked');sessionStorage.removeItem('pc-manager-pin');}catch(e){}updateManagerStatus();render();}
-function changeManagerPin(){if(!managerUnlocked()){alert('Unlock manager editing first.');return;}var pin=prompt('New local manager PIN (at least 4 characters):');if(!pin||pin.length<4)return;
- try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));sessionStorage.setItem('pc-manager-pin',pin);}catch(e){}
- alert('Local manager PIN changed on this device. If hosted on Netlify, also change MANAGER_PIN environment variable there to match.');}
+function managerUnlocked(){return true;}
+function managerName(){var el=document.getElementById('managerName');var v=el&&el.value.trim();if(v)return v;try{return localStorage.getItem('pc-manager-name')||'Manager';}catch(e){return'Manager';}}
+function updateManagerStatus(){var el=document.getElementById('managerStatus');if(el)el.innerHTML='Corrections will be recorded as <b>'+esc(managerName())+'</b>.';}
+function unlockManager(){var name=document.getElementById('managerName').value.trim();
+ try{if(name)localStorage.setItem('pc-manager-name',name);else localStorage.removeItem('pc-manager-name');sessionStorage.removeItem('pc-manager-pin');sessionStorage.removeItem('pc-manager-unlocked');localStorage.removeItem('pc-manager-pin-hash');localStorage.removeItem('pc-master-token');}catch(e){}
+ updateManagerStatus();}
 function localOriginals(){var out=[];for(var ti=1;ti<=5;ti++){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');arr.forEach(function(s){out.push({team:ti,teamName:'Team '+ti,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'This device'});});}catch(e){}}
  try{var m=JSON.parse(localStorage.getItem('pc-master-shifts')||'[]');m.forEach(function(s){out.push({team:+s.team,teamName:'Team '+s.team,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'Master (this device)'});});}catch(e){}return out;}
 function localAmendments(){try{return JSON.parse(localStorage.getItem('pc-amendments')||'[]');}catch(e){return[];}}
@@ -249,7 +234,7 @@ function mergeAmendments(cloud,local){var map={};local.map(normAmendment).forEac
  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id));});}
 function mergeAudit(cloud,local){var map={};local.concat(cloud).forEach(function(s){map[(s.id||s.created_at)+'|'+s.eventType+'|'+keyOf(s)+'|'+s.manager+'|'+s.newIn+'|'+s.newOut]=s;});
  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));});}
-function authHeaders(){var h={};try{var t=localStorage.getItem('pc-master-token');if(t)h['x-admin-token']=t;}catch(e){}if(managerPin())h['x-manager-pin']=managerPin();return h;}
+function authHeaders(){return {};}
 function loadData(){var status=document.getElementById('status');status.className='banner';status.textContent='Loading hours...';
  if(location.protocol!=='http:'&&location.protocol!=='https:'){CLOUD_OK=false;ORIGINALS=mergeOriginals([],localOriginals());AMENDMENTS=mergeAmendments([],localAmendments());AUDIT=mergeAudit([],localAudit());
   status.className='banner warn';status.textContent='Local only: not hosted online, so Master only shows hours and amendments saved on this device. Host on Netlify with Netlify Database to collect and synchronise all teams.';render();return;}
@@ -262,7 +247,7 @@ function loadData(){var status=document.getElementById('status');status.classNam
   status.className='banner ok';status.textContent='✓ Connected to Netlify Master - '+cloud.length+' original entries, '+AMENDMENTS.length+' management amendments collected. Corrections persist after refresh.';
   render();
  }).catch(function(e){CLOUD_OK=false;CLOUD_AUTH_REQUIRED=(e.message==='401');ORIGINALS=mergeOriginals([],localOriginals());AMENDMENTS=mergeAmendments([],localAmendments());AUDIT=mergeAudit([],localAudit());
-  status.className='banner warn';status.textContent=(e.message==='401'?'Manager PIN / admin token required to read Netlify Master. Unlock manager editing above, then Refresh. Showing this device only.':'Master database not connected yet - showing only this device. Deploy on Netlify so Netlify Database is provisioned.');
+  status.className='banner warn';status.textContent=('Master database not connected yet - showing only this device. Deploy on Netlify so Netlify Database is provisioned.');
   render();});}
 function latestAmendments(){var map={};AMENDMENTS.forEach(function(a){map[keyOf(a)]=a;});return map;}
 function effectiveRows(){var latest=latestAmendments();var map={};
@@ -394,7 +379,7 @@ function saveAmendment(payload,existing){
  .then(function(r){return r.json().catch(function(){return{};}).then(function(data){return{ok:r.ok,status:r.status,data:data};});})
  .then(function(res){
    if(res.ok){alert('MANAGEMENT AMENDMENT saved for Team '+payload.team+' - '+payload.member+' - '+fmtUK(payload.date)+'. Original preserved. Team will see corrected hours underneath their original.');loadData();}
-   else if(res.status===401){alert('Manager PIN incorrect or not authorised on Netlify. Check MANAGER_PIN secret matches the PIN you unlocked with. Correction was NOT saved.');}
+   
    else if(res.status===501){finishLocal('Master database not connected yet, so amendment saved on this device only. Deploy on Netlify so Netlify Database is provisioned to synchronise.');}
    else{alert('Could not save amendment: '+((res.data&&res.data.error)||res.status));}
  }).catch(function(){finishLocal('No connection to Netlify Master, so amendment saved on this device only. Reconnect and save again to synchronise to the team.');});}
@@ -447,14 +432,14 @@ function pcMasterCreateCards(){
     '<button type="button" onclick="pcMasterLoadHealth()">Check Database</button> '+
     '<button type="button" class="secondary" onclick="pcMasterDownloadBackup()">Download Database Backup JSON</button> '+
     '<label style="display:inline-block;margin-left:8px">Restore Backup <input type="file" id="databaseRestoreFile" accept="application/json,.json"></label>'+
-    '<p class="muted">Restore never overwrites existing original submissions, amendments, submission history or audit records. It inserts missing records and newer settings/records only. Manager PIN must be set in Netlify environment variables as <b>MANAGER_PIN</b>.</p>';
+    '<p class="muted">Restore never overwrites existing original submissions, amendments, submission history or audit records. It inserts missing records and newer settings/records only.</p>';
   var invoices=document.createElement('div');invoices.className='card';invoices.id='invoiceCard';
   invoices.innerHTML='<h2>End of Month Invoices - All Teams Monthly Hours</h2>'+
     '<p class="muted">Teams submit separate monthly invoices for each person from Monthly Totals on their team sheet. Hours are checked in Netlify Database using original hours plus manager corrected hours where amended.</p>'+
     '<div class="grid"><label>Invoice Month <input type="month" id="invoiceMonthFilter"></label></div>'+
     '<button type="button" onclick="pcMasterLoadInvoices()">Refresh Invoices</button> '+
     '<button type="button" class="secondary" onclick="pcMasterExportInvoices()">Export Invoices CSV</button>'+
-    '<div id="invoiceStatus" class="banner" style="margin-top:12px">Unlock manager access to load submitted invoices.</div>'+
+    '<div id="invoiceStatus" class="banner" style="margin-top:12px">Loading submitted invoices...</div>'+
     '<div class="table-wrap"><table><thead><tr><th>Team</th><th>Person</th><th>Month</th><th>Period</th><th>Hours</th><th>Rate</th><th>Amount</th><th>Invoice No</th><th>Status</th><th>Submitted</th><th>Manager Action</th></tr></thead><tbody id="invoiceBody"></tbody></table></div>';
   if(dashboard&&dashboard.parentNode){
     dashboard.after(invoices);dashboard.after(database);
@@ -474,7 +459,7 @@ async function pcMasterLoadHealth(){
     if(!r.ok)throw new Error(data.database||data.error||('health '+r.status));
     var c=data.counts||{};
     el.className='banner ok';
-    el.textContent='✓ Netlify Database connected. Shifts: '+(c.shifts||0)+' · Submission history: '+(c.shift_submissions||0)+' · Amendments: '+(c.amendments||0)+' · Monthly invoices: '+(c.invoices||0)+' · Audit records: '+(c.audit_log||0)+' · Manager secret configured: '+(data.managerConfigured?'Yes':'NO - set MANAGER_PIN in Netlify');
+    el.textContent='✓ Netlify Database connected. Shifts: '+(c.shifts||0)+' · Submission history: '+(c.shift_submissions||0)+' · Amendments: '+(c.amendments||0)+' · Monthly invoices: '+(c.invoices||0)+' · Audit records: '+(c.audit_log||0)+'';
   }catch(e){el.className='banner warn';el.textContent='Central database not connected: '+e.message+'. Deploy on Netlify so Netlify Database is provisioned.';}
 }
 async function pcMasterDownloadBackup(){
@@ -579,7 +564,7 @@ async function pcMasterFlushAmendments(showAlert){
     }
     loadData();
   }catch(e){
-    if(showAlert)alert('Management amendment is NOT confirmed by the central database yet: '+e.message+'\n\nIt is queued on this device and will retry automatically. Check MANAGER_PIN in Netlify matches the PIN entered here.');
+    if(showAlert)alert('Management amendment is NOT confirmed by the central database yet: '+e.message+'\n\nIt is queued on this device and will retry automatically.');
   }finally{pcMasterAmendmentFlushing=false;}
 }
 saveAmendment=function(payload,existing){

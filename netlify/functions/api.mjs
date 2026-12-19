@@ -1,7 +1,8 @@
 // Perfect Clean - Netlify Function + Netlify Database permanent API
 // Static HTML is served from ./public. Central records are written server-side
 // to Netlify Database (Postgres). No database credentials are exposed to the
-// browser. Manager secret: MANAGER_PIN and/or ADMIN_TOKEN environment variable.
+// browser. Manager endpoints do not
+// require a PIN or token.
 
 import { getDatabase } from "@netlify/database";
 
@@ -24,13 +25,6 @@ function json(data, status = 200) {
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
-}
-
-function envValue(name) {
-  try {
-    if (globalThis.Netlify?.env?.get) return globalThis.Netlify.env.get(name) || "";
-  } catch {}
-  return process.env[name] || "";
 }
 
 async function ensureTables(db) {
@@ -102,23 +96,8 @@ async function ensureTables(db) {
   return ensurePromise;
 }
 
-function managerConfigured() {
-  return !!(envValue("MANAGER_PIN") || envValue("ADMIN_TOKEN"));
-}
-function managerOk(request) {
-  if (!managerConfigured()) return false;
-  const pin = request.headers.get("x-manager-pin") || "";
-  const token = request.headers.get("x-admin-token") || "";
-  const managerPin = envValue("MANAGER_PIN");
-  const adminToken = envValue("ADMIN_TOKEN");
-  return (!!managerPin && pin === managerPin) ||
-    (!!adminToken && (token === adminToken || pin === adminToken));
-}
-function managerGate(request) {
-  if (!managerConfigured()) {
-    return json({ error: "Manager secret not configured. Set MANAGER_PIN in Netlify Site configuration > Environment variables, then redeploy." }, 503);
-  }
-  if (!managerOk(request)) return json({ error: "Manager PIN required or incorrect" }, 401);
+// Manager endpoints are open: no PIN or admin token is required.
+function managerGate() {
   return null;
 }
 
@@ -236,7 +215,6 @@ async function handleHealth(db) {
     ok: true,
     database: "Netlify Database",
     binding: "Netlify Database",
-    managerConfigured: managerConfigured(),
     counts: await tableCounts(db),
     serverTime: new Date().toISOString(),
   });
