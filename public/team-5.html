@@ -125,15 +125,13 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 #dbSaveStatus{margin-bottom:12px}
 #invoiceCard h3{font-size:17px;color:#1e3a5f;margin:16px 0 8px}
 </style></head><body><header class="m-appbar"><button type="button" class="m-iconbtn" onclick="mobileNav('daily')" aria-label="Daily shift">‹</button><div class="m-title"><strong>Time &amp; Attendance</strong><span>Team 5 · Tiberiu, Constansa</span></div><button type="button" class="m-iconbtn plus" onclick="mobileNav('monthly')" aria-label="Monthly totals">+</button></header><div class="wrap"><div class="pc-logo-strip"><img class="pc-logo" src="perfect-clean-logo.png" alt="Perfect Clean UK"></div>
-<div class="card"><h1>Perfect Clean Ltd</h1><h2>Team 5 - Self Employed Timesheet</h2><div class="banner">Must be filled out each daily shift and sent when day is complete.</div><p class="muted">Hours are separate - each person claims individually. Never added as a team total.</p>
-<div class="tabs"><button id="tabBtnDaily" class="active" onclick="showTab('daily')">Daily Shift</button> <button id="tabBtnMonthly" onclick="showTab('monthly')">Monthly Totals</button></div></div>
+<div class="card"><div class="tabs"><button id="tabBtnDaily" class="active" onclick="showTab('daily')">Daily Shift</button> <button id="tabBtnMonthly" onclick="showTab('monthly')">Monthly Totals</button></div></div>
 <div id="tabDaily"><section class="m-clock-card" id="clockCard">
 <div class="m-ring-wrap"><div class="m-ring"></div><span class="m-ring-label in" id="ringInLabel">--</span><span class="m-ring-label out" id="ringOutLabel">--</span><span class="m-ring-label loc" id="ringLocLabel"></span>
 <button type="button" id="clockCircle" class="m-clock-circle" onclick="clockNow()" aria-label="Clock in or out"><span id="clockClock">--:--</span><strong id="clockAction">Clock In</strong><small id="clockSub">Tap to clock in</small></button></div>
 <div class="m-clock-meta"><button type="button" class="m-linkbtn" onclick="mobileNav('monthly')">⇄ Monthly Totals</button><span>⌖ <span id="clockLocation">First Job Arrival</span></span></div>
 <div class="m-total-bar"><span>Total hours:</span><strong id="mobileTotals">Tiberiu 0.00h · Constansa 0.00h</strong></div>
 <div class="m-clock-rows" id="mobileClockRows"></div>
-<p class="m-instruction">Must be filled out each daily shift and sent when day is complete. Hours are separate for each person, never added as a team total.</p>
 </section><div class="card"><h2>Daily Shift Details</h2>
 <label>Date <input type="date" id="date"></label>
 <label><input type="checkbox" id="together" checked> Team Together - ON: one member inputs time, all present members get same time. Untick for different times.</label>
