@@ -715,8 +715,13 @@ function handleDelete() {
   return json({ error: "Original submitted hours and amendments are preserved. Use a Management Amendment to correct hours; deletions are audited soft-deletes for app records only." }, 403);
 }
 
-export default async (request) => {
+export default async (request, context) => {
   const url = new URL(request.url);
+  if (url.pathname === "/api/version" && request.method === "GET") {
+    // Changes on every new deploy, so open pages can tell the app was updated.
+    const version = context?.deploy?.id || envValue("DEPLOY_ID") || envValue("COMMIT_REF") || "unknown";
+    return json({ ok: true, version });
+  }
   try {
     const db = getDatabase();
     if (url.pathname === "/api/health" && request.method === "GET") return handleHealth(db);
