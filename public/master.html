@@ -151,7 +151,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="secondary" onclick="changeManagerPin()">Change Local Manager PIN</button>
 <p class="muted">For real protection on Netlify, set secret <b>MANAGER_PIN</b> in Netlify Site configuration &gt; Environment variables, and protect master.html with Netlify access controls if required. The PIN entered here is sent to Netlify to check when saving a correction. On this device only, the first PIN you unlock with becomes the local manager PIN.</p></div>
 <div class="card no-print danger-zone" id="dangerZone"><h2>Delete Hours / Master Reset</h2>
-<p class="muted">Manager only. Unlock Manager Access first. A backup file of the whole database downloads automatically before anything is deleted, so it can be put back with <b>Restore Backup</b>. Deleted hours disappear from totals, exports, invoices and every team phone the next time it opens. The submission history and audit trail are kept as a permanent record.</p>
+<p class="muted">Manager only. Unlock Manager Access first. A backup file of the whole database downloads automatically before anything is deleted, so it can be put back with <b>Restore Backup</b>. Deleted hours disappear from totals, exports, invoices and every team phone the next time it opens. Deleting one entry or one team keeps the submission history and audit trail. <b>Master Reset</b> also erases the whole Audit Trail - Permanent Record and submission history for a fresh start (only a single "Master Reset" record remains, showing who reset it and when).</p>
 <div class="grid">
 <label>Delete hours for <select id="clearScope"><option value="team">One team (all its hours)</option><option value="all">ALL TEAMS - Master Reset (fresh start)</option></select></label>
 <label>Team <select id="clearTeam"><option value="6">Test Crew</option><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
@@ -429,7 +429,7 @@ async function pcMasterClear(payload,label){var st=document.getElementById('clea
  catch(e){alert('Backup failed, so nothing was deleted: '+e.message);if(st)st.textContent='';return false;}
  try{var r=await fetch('/api/admin/clear',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(payload)});
   var data=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(data.error||('delete '+r.status));
-  var m=label+' deleted: '+data.removed.shifts+' entries, '+data.removed.amendments+' amendments, '+data.removed.invoices+' invoices removed.';
+  var m=label+' deleted: '+data.removed.shifts+' entries, '+data.removed.amendments+' amendments, '+data.removed.invoices+' invoices'+(data.removed.audit!=null?', '+data.removed.submissions+' submission history records, '+data.removed.audit+' audit records':'')+' removed.';
   if(st)st.textContent='✓ '+m+' Backup saved to your downloads.';alert(m);loadData();return true;}
  catch(e){alert('Could not delete: '+e.message);if(st)st.textContent='';return false;}}
 function deleteEntry(idx){var s=EDIT_ROWS[idx];if(!s)return;
@@ -437,7 +437,7 @@ function deleteEntry(idx){var s=EDIT_ROWS[idx];if(!s)return;
  var reason=prompt('Reason for deleting this entry:','')||'';
  pcMasterClear({scope:'entry',team:s.team,member:s.member,date:s.date,reason:reason},'Entry');}
 function clearHours(){var scope=document.getElementById('clearScope').value,team=+document.getElementById('clearTeam').value,reason=document.getElementById('clearReason').value.trim();
- if(scope==='all'){if(!confirm('MASTER RESET - delete ALL hours for EVERY team?\n\nAll clock in/out entries, manager corrections and monthly invoices are removed for a fresh start. A backup downloads first.'))return;
+ if(scope==='all'){if(!confirm('MASTER RESET - delete ALL hours for EVERY team?\n\nAll clock in/out entries, manager corrections, monthly invoices, the submission history and the whole Audit Trail - Permanent Record are erased for a fresh start. A backup downloads first.'))return;
   var word=prompt('Type RESET to confirm the Master Reset:','');if(word!=='RESET'){alert('Master Reset cancelled.');return;}
   pcMasterClear({scope:'all',confirm:'RESET',reason:reason},'Master Reset - all teams');}
  else{if(!confirm('Delete ALL hours for '+teamLabel(team)+'?\n\nThis removes its clock in/out entries, manager corrections and monthly invoices. A backup downloads first.'))return;
