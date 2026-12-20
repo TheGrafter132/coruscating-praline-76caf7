@@ -13,6 +13,7 @@ public/team-2.html                 Team 2 - Mihaela, Nicolae
 public/team-3.html                 Team 3 - John, Biblica
 public/team-4.html                 Team 4 - Mihaita, Somna
 public/team-5.html                 Team 5 - Tiberiu, Constansa
+public/team-6.html                 Test Crew - Tester 1, Tester 2 (field testing)
 public/perfect-clean-logo.png      Perfect Clean UK logo
 netlify/functions/api.mjs          Server-side API
 netlify/database/migrations/       Netlify Database tables
