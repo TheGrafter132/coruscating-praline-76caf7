@@ -608,6 +608,8 @@ async function pcDbLoadCentral(populate){
         try{localStorage.setItem('pc-paycycle-'+TI,JSON.stringify(setting.value||{}));}catch(e){}
       }
       if(setting.key==='team-'+TI+'-invoice-rates'){
+        var rateKey='team-'+TI+'-invoice-rates';
+        if(pcDbRateTimer||pcDbReadQueue().some(function(e){return e.url==='/api/settings'&&e.body&&e.body.key===rateKey;}))return;
         try{localStorage.setItem('pc-invoice-rates-'+TI,JSON.stringify(setting.value||{}));}catch(e){}
       }
     });
@@ -692,8 +694,19 @@ function pcDbInvoiceHours(member,start,end){
   return Math.round(rows.filter(function(s){return s.member===member&&s.date>=start&&s.date<=end&&!s.absent;})
     .reduce(function(sum,s){return sum+(+s.hours||0);},0)*100)/100;
 }
+function pcDbUpdateInvoiceAmounts(){
+  var period=pcDbInvoicePeriod();
+  MEMBERS.forEach(function(member,i){
+    var hours=pcDbInvoiceHours(member,period.start,period.end);
+    var rateEl=document.getElementById('invoiceRate-'+i),hEl=document.getElementById('invoiceHours-'+i),aEl=document.getElementById('invoiceAmount-'+i);
+    if(hEl)hEl.textContent=hours.toFixed(2)+' hrs';
+    if(aEl)aEl.textContent='£'+(hours*((rateEl&&+rateEl.value)||0)).toFixed(2);
+  });
+}
 function pcDbRenderInvoiceRows(){
   var wrap=document.getElementById('invoiceRows');if(!wrap)return;
+  var active=document.activeElement;
+  if(active&&/^invoiceRate-[0-9]+$/.test(active.id||'')&&wrap.contains(active)&&wrap.children.length===MEMBERS.length){pcDbUpdateInvoiceAmounts();return;}
   var period=pcDbInvoicePeriod();var rates=pcDbInvoiceRates();
   wrap.innerHTML=MEMBERS.map(function(member,i){
     var hours=pcDbInvoiceHours(member,period.start,period.end);
@@ -722,11 +735,14 @@ function pcDbSaveInvoiceRates(){
   var rates=pcDbInvoiceRates();
   MEMBERS.forEach(function(member,i){
     var el=document.getElementById('invoiceRate-'+i);
-    if(el&&el.value!=='')rates[member]=+el.value||0;
+    if(!el)return;
+    if(el.value!=='')rates[member]=+el.value||0;
+    else if(!(el.validity&&el.validity.badInput))delete rates[member];
   });
   try{localStorage.setItem('pc-invoice-rates-'+TI,JSON.stringify(rates));}catch(e){}
   clearTimeout(pcDbRateTimer);
   pcDbRateTimer=setTimeout(function(){
+    pcDbRateTimer=null;
     pcDbEnqueue('/api/settings',{key:'team-'+TI+'-invoice-rates',value:rates,updatedBy:TNAME});
   },700);
 }
@@ -806,7 +822,7 @@ if(typeof switchTeam==='function'){
 document.addEventListener('input',function(e){
   var id=e.target&&e.target.id||'';
   if(/^(in|out)-[0-9]+$/.test(id)||id==='inloc'||id==='outloc')pcDbScheduleAutosave();
-  if(/^invoiceRate-[0-9]+$/.test(id)){pcDbSaveInvoiceRates();pcDbRenderInvoiceRows();}
+  if(/^invoiceRate-[0-9]+$/.test(id)){pcDbSaveInvoiceRates();pcDbUpdateInvoiceAmounts();}
 });
 document.addEventListener('change',function(e){
   var id=e.target&&e.target.id||'';
@@ -818,7 +834,7 @@ document.addEventListener('change',function(e){
     var b=pcDbMonthBounds(e.target.value||today().slice(0,7));pcDbSetInvoicePeriod(b.start,b.end);return;
   }
   if(id==='invoiceStart'||id==='invoiceEnd'||id==='monthPick'){pcDbRenderInvoiceRows();return;}
-  if(/^invoiceRate-[0-9]+$/.test(id)){pcDbSaveInvoiceRates();pcDbRenderInvoiceRows();}
+  if(/^invoiceRate-[0-9]+$/.test(id)){pcDbSaveInvoiceRates();pcDbUpdateInvoiceAmounts();}
 });
 window.addEventListener('online',function(){pcDbStatus('Connection back. Syncing queued changes to central database...','info');pcDbFlush();pcDbLoadCentral(false);});
 window.addEventListener('offline',function(){pcDbStatus('Offline: changes are queued on this device and will sync automatically.','warn');});

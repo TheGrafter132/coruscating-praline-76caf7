@@ -731,9 +731,10 @@ function deletionCovers(d, team, member, date) {
 }
 
 // Manager-only: delete one entry, one team's hours, or every team's hours (Master Reset).
-// Removes current hours, management amendments and (for team/all) invoices. Raw submission
-// history and the audit trail are kept as a permanent record, but their duplicate keys are
-// released so the same times can be entered again after a reset. A deletion marker tells
+// Removes current hours, management amendments and (for team/all) invoices. A Master Reset
+// (scope "all") also erases the submission history and audit trail for a fresh start; for
+// entry/team deletes those are kept as a record, with their duplicate keys released so the
+// same times can be entered again. A deletion marker tells
 // team phones to drop their local copy so old hours are not sent back.
 async function handleAdminClear(request, db) {
   const gate = managerGate(request); if (gate) return gate;
@@ -763,8 +764,10 @@ async function handleAdminClear(request, db) {
     r = await db.sql`DELETE FROM shifts RETURNING 1`; removed.shifts = r.length;
     r = await db.sql`DELETE FROM amendments RETURNING 1`; removed.amendments = r.length;
     r = await db.sql`DELETE FROM invoices RETURNING 1`; removed.invoices = r.length;
-    await db.sql`UPDATE shift_submissions SET idempotency_key = idempotency_key || ${tag} WHERE idempotency_key NOT LIKE ${"%:cleared:%"}`;
-    await db.sql`UPDATE audit_log SET idempotency_key = idempotency_key || ${tag} WHERE idempotency_key IS NOT NULL AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+    // Fresh start: Master Reset also erases the submission history and the audit trail.
+    // The deletion marker below still stops phones from sending old hours back.
+    r = await db.sql`DELETE FROM shift_submissions RETURNING 1`; removed.submissions = r.length;
+    r = await db.sql`DELETE FROM audit_log RETURNING 1`; removed.audit = r.length;
   } else if (scope === "team") {
     r = await db.sql`DELETE FROM shifts WHERE team = ${team} RETURNING 1`; removed.shifts = r.length;
     r = await db.sql`DELETE FROM amendments WHERE team = ${team} RETURNING 1`; removed.amendments = r.length;
@@ -789,7 +792,8 @@ async function handleAdminClear(request, db) {
     eventType: scope === "all" ? "master_reset" : scope === "team" ? "team_hours_deleted" : "manager_delete",
     team: scope === "all" ? 0 : team, member: scope === "entry" ? member : scope === "team" ? "All members" : "All teams",
     date: scope === "entry" ? date : now.slice(0, 10), manager,
-    reason: (reason ? reason + " - " : "") + `removed ${removed.shifts} entries, ${removed.amendments} amendments, ${removed.invoices} invoices`,
+    reason: (reason ? reason + " - " : "") + `removed ${removed.shifts} entries, ${removed.amendments} amendments, ${removed.invoices} invoices` +
+      (scope === "all" ? `, ${removed.submissions} submission history records, ${removed.audit} audit records` : ""),
     created_at: now, idempotencyKey: "audit:" + event.id,
   });
   return json({ ok: true, scope, removed, event, counts: await tableCounts(db), serverTime: now });
