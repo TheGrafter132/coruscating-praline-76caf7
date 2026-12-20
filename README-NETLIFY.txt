@@ -60,17 +60,8 @@ EASIEST DEPLOY: GITHUB TO NETLIFY
    Build command: echo Perfect Clean Netlify build
    Functions directory: netlify/functions
 
-6. Before or immediately after first deploy, add environment variable:
-   MANAGER_PIN = your manager PIN
-
-   Netlify location:
-   Project configuration > Environment variables > Add a variable
-
-   Make sure the variable is available to Functions. Use the same PIN that
-   management enters on master.html.
-
-7. Deploy the production branch/main branch.
-8. Netlify automatically provisions Netlify Database because package.json
+6. Deploy the production branch/main branch.
+7. Netlify automatically provisions Netlify Database because package.json
    includes @netlify/database, and applies the migration in
    netlify/database/migrations/0001_perfect-clean/migration.sql.
 
@@ -98,13 +89,12 @@ https://YOUR-SITE.netlify.app/team-5
 TEST AFTER DEPLOY
 -----------------
 1. Open /api/health
-   It should show ok:true, database:"Netlify Database",
-   managerConfigured:true and record counts.
+   It should show ok:true, database:"Netlify Database" and record counts.
 
 2. Open one team page on a phone.
 3. Clock in/out and check it says saved to central database.
 4. Open Master on another device/browser.
-5. Unlock with manager name + MANAGER_PIN.
+5. Enter the manager name (recorded on corrections). No PIN is needed.
 6. Check Database shows Netlify Database connected.
 7. Make a manager amendment and confirm original + corrected hours both show.
 8. Submit/check an end-of-month invoice from a team page and Master.
@@ -116,8 +106,13 @@ From inside the unzipped folder:
 npm install
 npx netlify login
 npx netlify init
-npx netlify env:set MANAGER_PIN "your-manager-pin"
 npx netlify deploy --prod
 
 Do not delete the Netlify Database. Redeploying code does not delete saved
 hours. Use Master backup/restore for an extra backup copy.
+
+ACCESS
+------
+There is no manager PIN. Anyone with the /master link can view all hours,
+save corrections, update invoice status and download/restore backups.
+Keep the link private.
