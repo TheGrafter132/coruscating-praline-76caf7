@@ -13,7 +13,7 @@ input[type=time],input[type=date],input[type=month],input[type=text],input[type=
 td input{min-height:46px;padding:8px;font-size:16px;min-width:105px}td input[type=number]{min-width:82px}td input[type=text]{min-width:140px}
 input[type=checkbox]{width:24px;height:24px;accent-color:#2f5d8a;vertical-align:middle;margin-right:8px}
 button{min-height:54px;padding:14px 18px;font-size:17px;font-weight:700;border:0;border-radius:12px;margin:6px 4px 6px 0;cursor:pointer;background:#2f5d8a;color:#fff;touch-action:manipulation}
-button.secondary{background:#e2e8f0;color:#1e293b}button.amend{background:#ea580c}button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#e2e8f0;color:#1e293b}button.amend{background:#ea580c}button.danger{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}.danger-zone{border:2px solid #fca5a5!important}button:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;min-width:700px;border-collapse:collapse;font-size:15px}
 th,td{border:1px solid #dbe2ec;padding:10px;text-align:left;vertical-align:top}th{background:#dbe7f3}
@@ -150,6 +150,16 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="secondary" onclick="lockManager()">Lock</button>
 <button class="secondary" onclick="changeManagerPin()">Change Local Manager PIN</button>
 <p class="muted">For real protection on Netlify, set secret <b>MANAGER_PIN</b> in Netlify Site configuration &gt; Environment variables, and protect master.html with Netlify access controls if required. The PIN entered here is sent to Netlify to check when saving a correction. On this device only, the first PIN you unlock with becomes the local manager PIN.</p></div>
+<div class="card no-print danger-zone" id="dangerZone"><h2>Delete Hours / Master Reset</h2>
+<p class="muted">Manager only. Unlock Manager Access first. A backup file of the whole database downloads automatically before anything is deleted, so it can be put back with <b>Restore Backup</b>. Deleted hours disappear from totals, exports, invoices and every team phone the next time it opens. The submission history and audit trail are kept as a permanent record.</p>
+<div class="grid">
+<label>Delete hours for <select id="clearScope"><option value="team">One team (all its hours)</option><option value="all">ALL TEAMS - Master Reset (fresh start)</option></select></label>
+<label>Team <select id="clearTeam"><option value="6">Test Crew</option><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
+<label>Reason <input type="text" id="clearReason" placeholder="e.g. Fresh start / remove test data"></label>
+</div>
+<button class="danger" onclick="clearHours()">🗑 Delete Selected Hours</button>
+<p class="muted">To remove a single entry, use <b>Delete Entry</b> next to it in the Manager's Edited Hours tables below.</p>
+<div id="clearStatus" class="muted"></div></div>
 
 <div class="card no-print"><h2>Filter</h2><div class="grid">
 <label>Pay Cycle - 2027 <select id="payCycleSelect" onchange="applyPayCycle()"><option value="">-- All dates / choose pay cycle --</option>
@@ -167,7 +177,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <option value="2027-12-13|2028-01-09|2028-01-14">Q4 - 13.12 – 09.01.2028 → Paid: 14.01.2028 (4 weeks)</option></select></label>
 <label>From <input type="date" id="fromDate" onchange="render()"></label>
 <label>To <input type="date" id="toDate" onchange="render()"></label>
-<label>Team <select id="teamFilter" onchange="render()"><option value="">All Teams</option><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
+<label>Team <select id="teamFilter" onchange="render()"><option value="">All Teams</option><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option><option value="6">Test Crew</option></select></label>
 <label>Person <select id="personFilter" onchange="render()"><option value="">All People</option></select></label></div>
 <p id="paidLabel" class="big"></p>
 <button class="secondary" onclick="clearFilter()">Clear Filter - Show All</button>
@@ -190,7 +200,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <div class="card no-print"><h2>Add Missing Shift / Correct a Shift Manually</h2>
 <p class="muted">Manager only. This saves as a Management Amendment underneath the original. If there was no original submission, the original is shown as “No original submission” and the corrected entry becomes the effective hours.</p>
 <div class="grid">
-<label>Team <select id="mTeam" onchange="fillManualPeople()"><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option></select></label>
+<label>Team <select id="mTeam" onchange="fillManualPeople()"><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option><option value="6">Test Crew</option></select></label>
 <label>Person <select id="mPerson"></select></label>
 <label>Date <input type="date" id="mDate"></label>
 <label>Corrected Clock In <input type="time" id="mIn" step="900" onchange="recalcManual()"></label>
@@ -207,10 +217,11 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 
 <div class="card no-print"><h2>Team Form Links</h2>
 <p class="muted">Give each team only their own link. Do not give teams this Master link. Teams see original + corrected hours on their form, read-only.</p>
-<p><a href="team-1.html">Team 1 - Nicu, Mirabella</a> &nbsp; <a href="team-2.html">Team 2 - Mihaela, Nicolae</a> &nbsp; <a href="team-3.html">Team 3 - John, Biblica</a> &nbsp; <a href="team-4.html">Team 4 - Mihaita, Somna</a> &nbsp; <a href="team-5.html">Team 5 - Tiberiu, Constansa</a></p></div>
+<p><a href="team-1.html">Team 1 - Nicu, Mirabella</a> &nbsp; <a href="team-2.html">Team 2 - Mihaela, Nicolae</a> &nbsp; <a href="team-3.html">Team 3 - John, Biblica</a> &nbsp; <a href="team-4.html">Team 4 - Mihaita, Somna</a> &nbsp; <a href="team-5.html">Team 5 - Tiberiu, Constansa</a> &nbsp; <a href="team-6.html">Test Crew - Tester 1, Tester 2</a></p></div>
 </div>
 <script>
-var TEAMS={1:["Nicu","Mirabella"],2:["Mihaela","Nicolae"],3:["John","Biblica"],4:["Mihaita","Somna"],5:["Tiberiu","Constansa"]};
+var TEAMS={1:["Nicu","Mirabella"],2:["Mihaela","Nicolae"],3:["John","Biblica"],4:["Mihaita","Somna"],5:["Tiberiu","Constansa"],6:["Tester 1","Tester 2"]};
+var TEAM_IDS=[1,2,3,4,5,6];function teamLabel(ti){return +ti===6?'Test Crew (Team 6)':'Team '+ti;}
 var ORIGINALS=[],AMENDMENTS=[],AUDIT=[],CLOUD_OK=false,CLOUD_AUTH_REQUIRED=false,EDIT_ROWS=[];
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtUK(iso){if(!iso)return'';var p=String(iso).slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:iso;}
@@ -235,7 +246,7 @@ function lockManager(){try{sessionStorage.removeItem('pc-manager-unlocked');sess
 function changeManagerPin(){if(!managerUnlocked()){alert('Unlock manager editing first.');return;}var pin=prompt('New local manager PIN (at least 4 characters):');if(!pin||pin.length<4)return;
  try{localStorage.setItem('pc-manager-pin-hash',hashPin(pin));sessionStorage.setItem('pc-manager-pin',pin);}catch(e){}
  alert('Local manager PIN changed on this device. If hosted on Netlify, also change MANAGER_PIN environment variable there to match.');}
-function localOriginals(){var out=[];for(var ti=1;ti<=5;ti++){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');arr.forEach(function(s){out.push({team:ti,teamName:'Team '+ti,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'This device'});});}catch(e){}}
+function localOriginals(){var out=[];for(var ti=1;ti<=6;ti++){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');arr.forEach(function(s){out.push({team:ti,teamName:'Team '+ti,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'This device'});});}catch(e){}}
  try{var m=JSON.parse(localStorage.getItem('pc-master-shifts')||'[]');m.forEach(function(s){out.push({team:+s.team,teamName:'Team '+s.team,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||'',source:'Master (this device)'});});}catch(e){}return out;}
 function localAmendments(){try{return JSON.parse(localStorage.getItem('pc-amendments')||'[]');}catch(e){return[];}}
 function localAudit(){try{return JSON.parse(localStorage.getItem('pc-audit')||'[]');}catch(e){return[];}}
@@ -256,7 +267,7 @@ function loadData(){var status=document.getElementById('status');status.classNam
  fetch('/api/shifts',{headers:authHeaders()}).then(function(r){
    if(r.status===401){throw new Error('401');}
    if(!r.ok)throw new Error('api '+r.status);return r.json();
- }).then(function(data){CLOUD_OK=true;CLOUD_AUTH_REQUIRED=false;
+ }).then(function(data){CLOUD_OK=true;CLOUD_AUTH_REQUIRED=false;pcMasterApplyDeletions(data.settings);
   var cloud=(data.shifts||[]).map(function(s){return{team:+s.team,teamName:s.teamName||('Team '+s.team),member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||''};});
   ORIGINALS=mergeOriginals(cloud,localOriginals());AMENDMENTS=mergeAmendments(data.amendments||[],localAmendments());AUDIT=mergeAudit(data.audit||[],localAudit());
   status.className='banner ok';status.textContent='✓ Connected to Netlify Master - '+cloud.length+' original entries, '+AMENDMENTS.length+' management amendments collected. Corrections persist after refresh.';
@@ -281,14 +292,14 @@ function mondayOf(d){var dt=new Date(d+'T00:00:00');var day=dt.getDay()||7;dt.se
 function sundayOf(d){var dt=new Date(mondayOf(d)+'T00:00:00');dt.setDate(dt.getDate()+6);return dt.toISOString().slice(0,10);}
 function render(){updateManagerStatus();var rows=filteredRows();var all=effectiveRows();
  var t=today(),html='';
- for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var s=all.filter(function(x){return x.team===ti&&x.member===m&&x.date===t;})[0];
+ for(var ti=1;ti<=6;ti++){TEAMS[ti].forEach(function(m){var s=all.filter(function(x){return x.team===ti&&x.member===m&&x.date===t;})[0];
   if(!s)html+='<p><span class="pill no">Not entered</span> <b>Team '+ti+' - '+esc(m)+'</b></p>';
   else if(s.effective.absent)html+='<p><span class="pill abs">Not present</span> <b>Team '+ti+' - '+esc(m)+'</b>'+(s.amended?' <span class="pill amend">MANAGEMENT AMENDMENT</span>':'')+'</p>';
   else html+='<p><span class="pill yes">Entered</span> <b>Team '+ti+' - '+esc(m)+'</b> '+fmtEntry(s.effective,true)+(s.amended?' <span class="pill amend">HOURS CORRECTED</span> Original: '+fmtEntry(s.original,s.original.exists):'')+'</p>';});}
  document.getElementById('todayCheck').innerHTML=html;
  var tb=document.getElementById('totalsBody');tb.innerHTML='';var grandO=0,grandE=0;
  var ws=mondayOf(today()),we=sundayOf(today()),month=today().slice(0,7);
- for(var ti2=1;ti2<=5;ti2++){TEAMS[ti2].forEach(function(m){
+ for(var ti2=1;ti2<=6;ti2++){TEAMS[ti2].forEach(function(m){
   var mine=rows.filter(function(s){return s.team===ti2&&s.member===m;});
   var worked=mine.filter(function(s){return!s.effective.absent;}).length;
   var absent=mine.filter(function(s){return s.effective.absent;}).length;
@@ -302,10 +313,10 @@ function render(){updateManagerStatus();var rows=filteredRows();var all=effectiv
  renderTeamSections(rows);renderLog(rows);renderAudit();renderDashboard(rows,all);}
 function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById('teamSections');wrap.innerHTML='';
  var teamFilter=document.getElementById('teamFilter').value;
- for(var ti=1;ti<=5;ti++){if(teamFilter&&String(ti)!==teamFilter)continue;
+ for(var ti=1;ti<=6;ti++){if(teamFilter&&String(ti)!==teamFilter)continue;
   var teamRows=rows.filter(function(s){return s.team===ti;});
   var div=document.createElement('div');div.className='team-block';
-  var html='<h2>Team '+ti+' - '+esc(TEAMS[ti].join(', '))+'</h2>';
+  var html='<h2>'+esc(teamLabel(ti))+' - '+esc(TEAMS[ti].join(', '))+'</h2>';
   html+='<h3>Original Submitted Hours - Team '+ti+'</h3>';
   if(!teamRows.length)html+='<p class="muted">No original submissions in this filter for Team '+ti+'.</p>';
   else{html+='<div class="table-wrap"><table><thead><tr><th>Date</th><th>Person</th><th>Original In</th><th>Original Out</th><th>Original Hours</th><th>Status</th></tr></thead><tbody>';
@@ -314,7 +325,7 @@ function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById(
   html+='<h3>Manager\'s Edited Hours - Team '+ti+'</h3>';
   html+='<p class="muted">Directly underneath Team '+ti+' original hours. '+(managerUnlocked()?'Edit individual employees and Save Correction.':'Locked - unlock Manager Access above to edit.')+' Corrected hours are read-only for team members.</p>';
   if(!teamRows.length)html+='<p class="muted">No entries to amend in this filter. Use Add Missing Shift below if management needs to add one.</p>';
-  else{html+='<div class="table-wrap"><table><thead><tr><th>Date / Person</th><th>Original</th><th>Edited In</th><th>Edited Out</th><th>Edited Hours</th><th>Not Present</th><th>Reason</th><th>Save</th></tr></thead><tbody>';
+  else{html+='<div class="table-wrap"><table><thead><tr><th>Date / Person</th><th>Original</th><th>Edited In</th><th>Edited Out</th><th>Edited Hours</th><th>Not Present</th><th>Reason</th><th>Save / Delete</th></tr></thead><tbody>';
    teamRows.forEach(function(s){var idx=EDIT_ROWS.length;EDIT_ROWS.push(s);
     var hist=AMENDMENTS.filter(function(a){return keyOf(a)===keyOf(s);});
     html+='<tr'+(s.amended?' class="amended"':'')+'><td><b>'+esc(fmtUK(s.date))+'<br>'+esc(s.member)+'</b>'+(s.amended?'<div class="amend-banner">MANAGEMENT AMENDMENT - HOURS CORRECTED<br>Corrected: '+fmtEntry(s.effective,true)+'<br>By '+esc(s.amendment.manager)+' on '+esc(fmtDT(s.amendment.created_at))+(s.amendment.reason?'<br>Reason: '+esc(s.amendment.reason):'')+(hist.length>1?'<br>'+hist.length+' amendments in history - see Audit Trail':'')+'</div>':'')+'</td>';
@@ -324,7 +335,7 @@ function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById(
     html+='<td><input type="number" step="0.25" min="0" max="24" id="edit-hours-'+idx+'" value="'+(+s.effective.hours||0).toFixed(2)+'" '+(managerUnlocked()?'':'disabled')+'></td>';
     html+='<td><input type="checkbox" id="edit-absent-'+idx+'" '+(s.effective.absent?'checked':'')+' onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
     html+='<td><input type="text" id="edit-reason-'+idx+'" placeholder="Reason" '+(managerUnlocked()?'':'disabled')+'></td>';
-    html+='<td><button class="amend" onclick="saveCorrection('+idx+')" '+(managerUnlocked()?'':'disabled')+'>Save Correction</button></td></tr>';});
+    html+='<td><button class="amend" onclick="saveCorrection('+idx+')" '+(managerUnlocked()?'':'disabled')+'>Save Correction</button><button class="danger" onclick="deleteEntry('+idx+')" '+(managerUnlocked()&&CLOUD_OK?'':'disabled')+'>Delete Entry</button></td></tr>';});
    html+='</tbody></table></div>';}
   div.innerHTML=html;wrap.appendChild(div);}}
 function recalcEdit(idx){var absent=document.getElementById('edit-absent-'+idx).checked;var a=document.getElementById('edit-in-'+idx).value;var b=document.getElementById('edit-out-'+idx).value;
@@ -347,7 +358,7 @@ function setToday(){document.getElementById('payCycleSelect').value='';document.
 function csvDownload(name,lines){var blob=new Blob([lines.join('\n')],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
 function q(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 function exportTotals(){var rows=filteredRows();var lines=['Team,Person,Days Worked,Days Not Present,Original Hours,Manager Corrected Hours,Difference,From,To'];
- for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var mine=rows.filter(function(s){return s.team===ti&&s.member===m;});
+ for(var ti=1;ti<=6;ti++){TEAMS[ti].forEach(function(m){var mine=rows.filter(function(s){return s.team===ti&&s.member===m;});
   var o=mine.reduce(function(a,s){return a+(s.original.exists&&!s.original.absent?+s.original.hours||0:0);},0);
   var e=mine.reduce(function(a,s){return a+(s.effective.absent?0:+s.effective.hours||0);},0);
   lines.push([q('Team '+ti),q(m),mine.filter(function(s){return!s.effective.absent;}).length,mine.filter(function(s){return s.effective.absent;}).length,o.toFixed(2),e.toFixed(2),(e-o).toFixed(2),q(document.getElementById('fromDate').value),q(document.getElementById('toDate').value)].join(','));});}
@@ -398,9 +409,42 @@ function saveAmendment(payload,existing){
    else if(res.status===501){finishLocal('Master database not connected yet, so amendment saved on this device only. Deploy on Netlify so Netlify Database is provisioned to synchronise.');}
    else{alert('Could not save amendment: '+((res.data&&res.data.error)||res.status));}
  }).catch(function(){finishLocal('No connection to Netlify Master, so amendment saved on this device only. Reconnect and save again to synchronise to the team.');});}
+function pcMasterDeletionCovers(d,team,member,date){if(d.scope==='all')return true;if(+d.team!==+team)return false;if(d.scope==='team')return true;return d.member===member&&d.date===date;}
+function pcMasterApplyDeletions(settings){var events=null;(settings||[]).forEach(function(s){if(s.key==='data-deletions')events=(s.value&&s.value.events)||[];});
+ if(!events||!events.length)return;var seen={};try{seen=JSON.parse(localStorage.getItem('pc-deletions-seen')||'{}');}catch(e){}
+ var fresh=events.filter(function(d){return d&&d.id&&!seen[d.id];});if(!fresh.length)return;
+ function gone(team,member,date,created){return fresh.some(function(d){return (!created||created<d.at)&&pcMasterDeletionCovers(d,team,member,date);});}
+ TEAM_IDS.forEach(function(ti){try{var arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');localStorage.setItem('pc-shifts-'+ti,JSON.stringify(arr.filter(function(x){return !gone(ti,x.member,x.date);})));}catch(e){}});
+ ['pc-master-shifts','pc-amendments','pc-audit'].forEach(function(k){try{var arr=JSON.parse(localStorage.getItem(k)||'[]');localStorage.setItem(k,JSON.stringify(arr.filter(function(x){return !gone(x.team,x.member,x.date,k==='pc-master-shifts'?'':x.created_at);})));}catch(e){}});
+ try{var q=JSON.parse(localStorage.getItem('pc-amendment-queue')||'[]');localStorage.setItem('pc-amendment-queue',JSON.stringify(q.filter(function(e){var p=e.payload||{};return !gone(p.team,p.member,p.date,e.created_at||'');})));}catch(e){}
+ fresh.forEach(function(d){seen[d.id]=1;});try{localStorage.setItem('pc-deletions-seen',JSON.stringify(seen));}catch(e){}}
+async function pcMasterBackupBlob(){var r=await fetch('/api/backup',{headers:authHeaders(),cache:'no-store'});var data=await r.json();if(!r.ok)throw new Error(data.error||('backup '+r.status));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='perfect-clean-backup-before-delete-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+async function pcMasterClear(payload,label){var st=document.getElementById('clearStatus');
+ if(!managerUnlocked()){alert('Unlock Manager Access first. Only authorised management can delete hours.');return false;}
+ if(!CLOUD_OK){alert('Not connected to the Netlify Master database. Refresh and try again.');return false;}
+ payload.manager=managerName();
+ try{if(st)st.textContent='Downloading backup before deleting...';await pcMasterBackupBlob();}
+ catch(e){alert('Backup failed, so nothing was deleted: '+e.message);if(st)st.textContent='';return false;}
+ try{var r=await fetch('/api/admin/clear',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(payload)});
+  var data=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(data.error||('delete '+r.status));
+  var m=label+' deleted: '+data.removed.shifts+' entries, '+data.removed.amendments+' amendments, '+data.removed.invoices+' invoices removed.';
+  if(st)st.textContent='✓ '+m+' Backup saved to your downloads.';alert(m);loadData();return true;}
+ catch(e){alert('Could not delete: '+e.message);if(st)st.textContent='';return false;}}
+function deleteEntry(idx){var s=EDIT_ROWS[idx];if(!s)return;
+ if(!confirm('Delete '+s.member+' ('+teamLabel(s.team)+') on '+fmtUK(s.date)+'?\n\nThis removes the clock in/out and any manager correction for that day from Master and the team sheet.'))return;
+ var reason=prompt('Reason for deleting this entry:','')||'';
+ pcMasterClear({scope:'entry',team:s.team,member:s.member,date:s.date,reason:reason},'Entry');}
+function clearHours(){var scope=document.getElementById('clearScope').value,team=+document.getElementById('clearTeam').value,reason=document.getElementById('clearReason').value.trim();
+ if(scope==='all'){if(!confirm('MASTER RESET - delete ALL hours for EVERY team?\n\nAll clock in/out entries, manager corrections and monthly invoices are removed for a fresh start. A backup downloads first.'))return;
+  var word=prompt('Type RESET to confirm the Master Reset:','');if(word!=='RESET'){alert('Master Reset cancelled.');return;}
+  pcMasterClear({scope:'all',confirm:'RESET',reason:reason},'Master Reset - all teams');}
+ else{if(!confirm('Delete ALL hours for '+teamLabel(team)+'?\n\nThis removes its clock in/out entries, manager corrections and monthly invoices. A backup downloads first.'))return;
+  pcMasterClear({scope:'team',team:team,reason:reason},teamLabel(team));}}
 document.addEventListener('DOMContentLoaded',function(){
  var pf=document.getElementById('personFilter');
- for(var ti=1;ti<=5;ti++){TEAMS[ti].forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent='Team '+ti+' - '+m;pf.appendChild(o);});}
+ for(var ti=1;ti<=6;ti++){TEAMS[ti].forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent='Team '+ti+' - '+m;pf.appendChild(o);});}
  document.getElementById('mDate').value=today();
  try{document.getElementById('managerName').value=managerName();}catch(e){}
  fillManualPeople();updateManagerStatus();loadData();});
@@ -416,13 +460,13 @@ function shareTeamWhatsApp(ti){var names=TEAMS[ti].join(', ');var text='Perfect 
 function pcAssignIds(){var map={'Manager Access':'managerAccess','Filter':'filters','Today - Who Has Entered?':'todayCard','Totals Per Person':'totalsCard','Team Hours - Original, Then Manager\'s Edited Hours Underneath':'teamHoursCard','Daily Log - Original vs Corrected':'dailyLogCard','Add Missing Shift / Correct a Shift Manually':'manualCard','Audit Trail - Permanent Record':'auditCard','Team Form Links':'teamLinksCard'};
  document.querySelectorAll('.card').forEach(function(card){var h=card.querySelector('h2');if(h&&map[h.textContent.trim()])card.id=map[h.textContent.trim()];});}
 function renderDashboard(rows,all){var wrap=document.getElementById('teamLinkCards');if(!wrap)return;all=all||effectiveRows();var t=today();var submitted=0,missing=0,teamsComplete=0,html='';
- for(var ti=1;ti<=5;ti++){var complete=true;var people='';
+ for(var ti=1;ti<=6;ti++){var complete=true;var people='';
   TEAMS[ti].forEach(function(m){var s=all.filter(function(x){return x.team===ti&&x.member===m&&x.date===t;})[0];var status='';
-   if(!s){missing++;complete=false;status='<span class="pill no">Not entered</span>';}
-   else{submitted++;if(s.effective.absent)status='<span class="pill abs">Not present</span>';else status='<span class="pill yes">Entered</span><br><b>'+esc(fmtEntry(s.effective,true))+'</b>';if(s.amended)status+='<br><span class="pill amend">HOURS CORRECTED</span>';}
+   if(!s){if(ti<6)missing++;complete=false;status='<span class="pill no">Not entered</span>';}
+   else{if(ti<6)submitted++;if(s.effective.absent)status='<span class="pill abs">Not present</span>';else status='<span class="pill yes">Entered</span><br><b>'+esc(fmtEntry(s.effective,true))+'</b>';if(s.amended)status+='<br><span class="pill amend">HOURS CORRECTED</span>';}
    people+='<div class="pc-person"><b>'+esc(m)+'</b><div class="pc-status">'+status+'</div></div>';});
-  if(complete)teamsComplete++;
-  html+='<div class="pc-team-card"><h3>Team '+ti+'</h3><div class="pc-members">'+esc(TEAMS[ti].join(', '))+'</div>'+people+
+  if(complete&&ti<6)teamsComplete++;
+  html+='<div class="pc-team-card"><h3>'+esc(teamLabel(ti))+'</h3><div class="pc-members">'+esc(TEAMS[ti].join(', '))+'</div>'+people+
    '<div class="pc-actions"><a class="pc-btn wide" href="team-'+ti+'.html" target="_blank" rel="noopener">Open Team Form</a>'+
    '<button type="button" class="secondary" onclick="copyTeamLink('+ti+')">Copy Link</button>'+
    '<button type="button" class="wa" onclick="shareTeamWhatsApp('+ti+')">WhatsApp</button></div>'+

@@ -11,7 +11,9 @@ const TEAMS = {
   3: ["John", "Biblica"],
   4: ["Mihaita", "Somna"],
   5: ["Tiberiu", "Constansa"],
+  6: ["Tester 1", "Tester 2"], // Test Crew - for trying the clock in/out in the field
 };
+const DELETIONS_KEY = "data-deletions";
 const IN_LOCATIONS = new Set(["", "First Job Arrival", "Tipping Site"]);
 const OUT_LOCATIONS = new Set(["", "Last Job", "Tipping Site", "First Job Arrival"]);
 const RECORD_TYPES = new Set(["staff", "team", "vehicle", "job", "allocation", "note", "form", "invoice"]);
@@ -294,9 +296,14 @@ async function handlePostShifts(request, db) {
   }
 
   const now = new Date().toISOString();
-  let saved = 0, duplicates = 0, voided = 0;
+  let saved = 0, duplicates = 0, voided = 0, stale = 0;
   const results = [];
+  const deletions = await getDeletions(db);
+  const queuedAt = String(body.queuedAt || "");
   for (const row of prepared) {
+    if (queuedAt && deletions.some((d) => d.at > queuedAt && deletionCovers(d, team, row.member, date))) {
+      stale++; results.push({ member: row.member, status: row.status, duplicate: true, staleBeforeReset: true }); continue;
+    }
     const existingRows = await db.sql`SELECT * FROM shift_submissions WHERE idempotency_key = ${row.idempotencyKey} LIMIT 1`;
     if (existingRows[0]) { duplicates++; results.push({ member: row.member, status: row.status, duplicate: true }); continue; }
     const prev = await getOriginal(db, team, row.member, date);
@@ -339,7 +346,7 @@ async function handlePostShifts(request, db) {
     });
     saved++; results.push({ member: row.member, status: row.status, duplicate: false });
   }
-  return json({ ok: true, database: "Netlify Database", saved, duplicates, voided, team, date, results, serverTime: now });
+  return json({ ok: true, database: "Netlify Database", saved, duplicates, voided, stale, team, date, results, serverTime: now });
 }
 
 async function handleGetAmendments(request, db) {
@@ -350,7 +357,7 @@ async function handleGetAmendments(request, db) {
   if (TEAMS[team]) {
     shifts = await db.sql`SELECT * FROM shifts WHERE team = ${team} ORDER BY date DESC, member ASC`;
     amendments = await db.sql`SELECT * FROM amendments WHERE team = ${team} ORDER BY id ASC`;
-    settings = await db.sql`SELECT * FROM app_settings WHERE key IN (${`team-${team}-pay-cycle`}, ${`team-${team}-invoice-rates`})`;
+    settings = await db.sql`SELECT * FROM app_settings WHERE key IN (${`team-${team}-pay-cycle`}, ${`team-${team}-invoice-rates`}, ${DELETIONS_KEY})`;
   } else {
     const gate = managerGate(request); if (gate) return gate;
     shifts = await db.sql`SELECT * FROM shifts ORDER BY date DESC, team ASC, member ASC`;
@@ -424,7 +431,7 @@ async function handleSettings(request, db) {
     const team = Number(url.searchParams.get("team") || 0);
     let rows;
     if (key) {
-      if (!/^team-[1-5]-(pay-cycle|invoice-rates)$/.test(key)) { const gate = managerGate(request); if (gate) return gate; }
+      if (!/^team-[1-6]-(pay-cycle|invoice-rates)$/.test(key)) { const gate = managerGate(request); if (gate) return gate; }
       rows = await db.sql`SELECT * FROM app_settings WHERE key = ${key}`;
     } else if (TEAMS[team]) {
       rows = await db.sql`SELECT * FROM app_settings WHERE key = ${`team-${team}-pay-cycle`}`;
@@ -438,16 +445,16 @@ async function handleSettings(request, db) {
   let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const key = String(body.key || "").trim();
   if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(key)) return json({ error: "Invalid setting key" }, 400);
-  const isTeamPayCycle = /^team-[1-5]-(pay-cycle|invoice-rates)$/.test(key);
+  const isTeamPayCycle = /^team-[1-6]-(pay-cycle|invoice-rates)$/.test(key);
   if (!isTeamPayCycle) { const gate = managerGate(request); if (gate) return gate; }
   if (!body.value || typeof body.value !== "object" || Array.isArray(body.value)) return json({ error: "Setting value must be an object" }, 400);
   const valueJson = JSON.stringify(body.value);
   if (valueJson.length > 10000) return json({ error: "Setting value too large" }, 400);
-  if (/^team-[1-5]-pay-cycle$/.test(key)) {
+  if (/^team-[1-6]-pay-cycle$/.test(key)) {
     const { start, end, paid } = body.value;
     if (!validDate(start) || !validDate(end) || (paid && !validDate(paid))) return json({ error: "Pay cycle dates are invalid" }, 400);
   }
-  if (/^team-[1-5]-invoice-rates$/.test(key)) {
+  if (/^team-[1-6]-invoice-rates$/.test(key)) {
     for (const rate of Object.values(body.value)) {
       if (!Number.isFinite(Number(rate)) || Number(rate) < 0 || Number(rate) > 1000) return json({ error: "Invoice rate out of range" }, 400);
     }
@@ -711,6 +718,83 @@ async function handleRestore(request, db) {
   return json({ ok: true, restored, counts: await tableCounts(db), serverTime: now });
 }
 
+async function getDeletions(db) {
+  const rows = await db.sql`SELECT value_json FROM app_settings WHERE key = ${DELETIONS_KEY} LIMIT 1`;
+  const value = rows[0] ? parseJson(rows[0].value_json, {}) : {};
+  return Array.isArray(value.events) ? value.events : [];
+}
+function deletionCovers(d, team, member, date) {
+  if (d.scope === "all") return true;
+  if (Number(d.team) !== Number(team)) return false;
+  if (d.scope === "team") return true;
+  return d.member === member && d.date === date;
+}
+
+// Manager-only: delete one entry, one team's hours, or every team's hours (Master Reset).
+// Removes current hours, management amendments and (for team/all) invoices. Raw submission
+// history and the audit trail are kept as a permanent record, but their duplicate keys are
+// released so the same times can be entered again after a reset. A deletion marker tells
+// team phones to drop their local copy so old hours are not sent back.
+async function handleAdminClear(request, db) {
+  const gate = managerGate(request); if (gate) return gate;
+  await ensureTables(db);
+  let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const scope = String(body.scope || "");
+  const manager = String(body.manager || "").trim().slice(0, 80);
+  const reason = String(body.reason || "").trim().slice(0, 300);
+  if (!manager) return json({ error: "Manager name required" }, 400);
+  const team = Number(body.team || 0), member = String(body.member || ""), date = String(body.date || "");
+  if (scope === "all") {
+    if (String(body.confirm || "") !== "RESET") return json({ error: "Type RESET to confirm a Master Reset" }, 400);
+  } else if (scope === "team") {
+    if (!TEAMS[team]) return json({ error: "Unknown team" }, 400);
+  } else if (scope === "entry") {
+    if (!TEAMS[team] || !TEAMS[team].includes(member)) return json({ error: "Unknown team/member" }, 400);
+    if (!validDate(date)) return json({ error: "Date must be a real YYYY-MM-DD date" }, 400);
+  } else {
+    return json({ error: "Scope must be entry, team or all" }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const tag = ":cleared:" + now;
+  const removed = { shifts: 0, amendments: 0, invoices: 0 };
+  let r;
+  if (scope === "all") {
+    r = await db.sql`DELETE FROM shifts RETURNING 1`; removed.shifts = r.length;
+    r = await db.sql`DELETE FROM amendments RETURNING 1`; removed.amendments = r.length;
+    r = await db.sql`DELETE FROM invoices RETURNING 1`; removed.invoices = r.length;
+    await db.sql`UPDATE shift_submissions SET idempotency_key = idempotency_key || ${tag} WHERE idempotency_key NOT LIKE ${"%:cleared:%"}`;
+    await db.sql`UPDATE audit_log SET idempotency_key = idempotency_key || ${tag} WHERE idempotency_key IS NOT NULL AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+  } else if (scope === "team") {
+    r = await db.sql`DELETE FROM shifts WHERE team = ${team} RETURNING 1`; removed.shifts = r.length;
+    r = await db.sql`DELETE FROM amendments WHERE team = ${team} RETURNING 1`; removed.amendments = r.length;
+    r = await db.sql`DELETE FROM invoices WHERE team = ${team} RETURNING 1`; removed.invoices = r.length;
+    await db.sql`UPDATE shift_submissions SET idempotency_key = idempotency_key || ${tag} WHERE team = ${team} AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+    await db.sql`UPDATE audit_log SET idempotency_key = idempotency_key || ${tag} WHERE team = ${team} AND idempotency_key IS NOT NULL AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+  } else {
+    r = await db.sql`DELETE FROM shifts WHERE team = ${team} AND member = ${member} AND date = ${date} RETURNING 1`; removed.shifts = r.length;
+    r = await db.sql`DELETE FROM amendments WHERE team = ${team} AND member = ${member} AND date = ${date} RETURNING 1`; removed.amendments = r.length;
+    await db.sql`UPDATE shift_submissions SET idempotency_key = idempotency_key || ${tag} WHERE team = ${team} AND member = ${member} AND date = ${date} AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+    await db.sql`UPDATE audit_log SET idempotency_key = idempotency_key || ${tag} WHERE team = ${team} AND member = ${member} AND date = ${date} AND idempotency_key IS NOT NULL AND idempotency_key NOT LIKE ${"%:cleared:%"}`;
+  }
+
+  const event = { id: "del-" + now, at: now, scope, team: scope === "all" ? 0 : team, member: scope === "entry" ? member : "", date: scope === "entry" ? date : "", manager };
+  const events = (await getDeletions(db)).concat([event]).slice(-100);
+  await db.sql`
+    INSERT INTO app_settings (key, value_json, updated_at, updated_by, version)
+    VALUES (${DELETIONS_KEY}, ${JSON.stringify({ events })}, ${now}, ${manager}, 1)
+    ON CONFLICT (key) DO UPDATE SET value_json = EXCLUDED.value_json, updated_at = EXCLUDED.updated_at,
+      updated_by = EXCLUDED.updated_by, version = app_settings.version + 1`;
+  await insertAudit(db, {
+    eventType: scope === "all" ? "master_reset" : scope === "team" ? "team_hours_deleted" : "manager_delete",
+    team: scope === "all" ? 0 : team, member: scope === "entry" ? member : scope === "team" ? "All members" : "All teams",
+    date: scope === "entry" ? date : now.slice(0, 10), manager,
+    reason: (reason ? reason + " - " : "") + `removed ${removed.shifts} entries, ${removed.amendments} amendments, ${removed.invoices} invoices`,
+    created_at: now, idempotencyKey: "audit:" + event.id,
+  });
+  return json({ ok: true, scope, removed, event, counts: await tableCounts(db), serverTime: now });
+}
+
 function handleDelete() {
   return json({ error: "Original submitted hours and amendments are preserved. Use a Management Amendment to correct hours; deletions are audited soft-deletes for app records only." }, 403);
 }
@@ -736,6 +820,7 @@ export default async (request) => {
     if (url.pathname === "/api/records") return handleRecords(request, db);
     if (url.pathname === "/api/invoices" && (request.method === "GET" || request.method === "POST")) return handleInvoices(request, db);
     if (url.pathname === "/api/invoices/status" && request.method === "POST") return handleInvoiceStatus(request, db);
+    if (url.pathname === "/api/admin/clear" && request.method === "POST") return handleAdminClear(request, db);
     if (url.pathname === "/api/backup" && request.method === "GET") return handleBackup(request, db);
     if (url.pathname === "/api/restore" && request.method === "POST") return handleRestore(request, db);
     return json({ error: "Unknown API route" }, 404);

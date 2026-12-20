@@ -145,7 +145,7 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <button class="wa" id="sendBtn" onclick="sendTeam()">Send When Day Is Complete (WhatsApp)</button><div id="waStatus" style="display:none;background:#dbe7f3;padding:10px;border-radius:8px;margin:8px 0;font-weight:600"></div>
 <p id="syncStatus" class="muted" style="font-weight:700;text-align:center"></p><a id="waLink" href="#" target="_blank" rel="noopener" onclick="openWhatsApp();return false;">Open WhatsApp</a>
 <div id="waBox"><p class="muted"><b>If WhatsApp did not open:</b> Tap Open WhatsApp above, or tap Copy Text, open WhatsApp, pick your contact, Paste.</p><textarea id="msgBox" readonly></textarea><button class="secondary" onclick="copyTeam()">Copy Text</button></div>
-<pre id="out" style="white-space:pre-wrap"></pre><button class="secondary" onclick="clearTeam()">Clear Today</button><button class="danger" onclick="clearAllSheet()">🗑 Delete All / Clear Sheet</button><p class="muted" style="text-align:center">Clear Sheet removes <b>saved shifts and pay cycle on this device only</b>. It does <b>not</b> delete original submissions, management amendments or the audit trail in Master.</p></div><div class="card" id="managerCardDaily"><h2>Manager's Corrected Hours</h2><p class="muted">Your original submitted hours for the selected date, with any management correction underneath. Corrected hours are <b>read-only</b> for team members.</p><div id="managerDaily" class="muted">Loading...</div><button class="secondary" onclick="loadAmendments()">↻ Check for Management Amendments</button></div></div>
+<pre id="out" style="white-space:pre-wrap"></pre><button class="secondary" onclick="clearTeam()">Clear Today</button><button class="danger" onclick="clearAllSheet()">🗑 Delete All / Clear Sheet</button><p class="muted" style="text-align:center">Clear Sheet removes <b>saved shifts and pay cycle on this device only</b>. It does <b>not</b> delete hours in Master. To delete an entry or reset all hours, a manager uses Delete Entry or Master Reset on the Master dashboard.</p></div><div class="card" id="managerCardDaily"><h2>Manager's Corrected Hours</h2><p class="muted">Your original submitted hours for the selected date, with any management correction underneath. Corrected hours are <b>read-only</b> for team members.</p><div id="managerDaily" class="muted">Loading...</div><button class="secondary" onclick="loadAmendments()">↻ Check for Management Amendments</button></div></div>
 <div id="tabMonthly" style="display:none"><div class="card"><h2>Monthly Totals - Team 3 - Each Person Separate</h2>
 <h2>Pay Cycles 2027 - Q1 to Q4</h2>
 <p class="muted">Pay Cycle: choose a 2027 pay cycle below to set the dates and paid date automatically. Only hours in this pay cycle count for Pay Cycle Total.</p>
@@ -446,7 +446,7 @@ async function pcDbFlush(){
       q=pcDbReadQueue();if(!q.length)break;
       var entry=q[0];
       pcDbStatus('Saving to central database...','info');
-      var response=await fetch(entry.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry.body),keepalive:true});
+      var response=await fetch(entry.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry.url==='/api/shifts'?Object.assign({},entry.body,{queuedAt:entry.created_at}):entry.body),keepalive:true});
       var data={};try{data=await response.json();}catch(e){}
       if(!response.ok)throw new Error(data.error||('Database save failed ('+response.status+')'));
       q=pcDbReadQueue().filter(function(e){return e.id!==entry.id;});pcDbWriteQueue(q);
@@ -555,12 +555,43 @@ function pcDbPendingShiftKeys(){
   });
   return set;
 }
+function pcDbDeletionCovers(d,team,member,date){if(d.scope==='all')return true;if(+d.team!==+team)return false;if(d.scope==='team')return true;return d.member===member&&d.date===date;}
+function pcDbApplyDeletions(settings){
+  var events=null;(settings||[]).forEach(function(s){if(s.key==='data-deletions')events=(s.value&&s.value.events)||[];});
+  if(!events||!events.length)return false;
+  var seen={};try{seen=JSON.parse(localStorage.getItem('pc-deletions-seen')||'{}');}catch(e){}
+  var fresh=events.filter(function(d){return d&&d.id&&!seen[d.id];});
+  if(!fresh.length)return false;
+  var q=pcDbReadQueue();
+  function newerPending(ti,date,member,at){return q.some(function(e){return e.url==='/api/shifts'&&+e.body.team===+ti&&e.body.date===date&&e.created_at>at&&(e.body.shifts||[]).some(function(s){return s.member===member;});});}
+  var teamIds=(typeof TEAMS!=='undefined')?Object.keys(TEAMS).map(Number):[TI];
+  teamIds.forEach(function(ti){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('pc-shifts-'+ti)||'[]');}catch(e){}
+    var kept=arr.filter(function(s){return !fresh.some(function(d){return pcDbDeletionCovers(d,ti,s.member,s.date)&&!newerPending(ti,s.date,s.member,d.at);});});
+    if(kept.length!==arr.length){try{localStorage.setItem('pc-shifts-'+ti,JSON.stringify(kept));}catch(e){}}
+  });
+  q=q.filter(function(e){
+    if(e.url==='/api/invoices')return !fresh.some(function(d){return e.created_at<d.at&&(d.scope==='all'||(d.scope==='team'&&+d.team===+e.body.team));});
+    if(e.url!=='/api/shifts')return true;
+    e.body.shifts=(e.body.shifts||[]).filter(function(s){return !fresh.some(function(d){return e.created_at<d.at&&pcDbDeletionCovers(d,e.body.team,s.member,e.body.date);});});
+    return e.body.shifts.length>0;
+  });
+  pcDbWriteQueue(q);
+  try{var am=JSON.parse(localStorage.getItem('pc-amendments')||'[]');localStorage.setItem('pc-amendments',JSON.stringify(am.filter(function(a){return !fresh.some(function(d){return (a.created_at||'')<d.at&&pcDbDeletionCovers(d,a.team,a.member,a.date);});})));}catch(e){}
+  fresh.forEach(function(d){seen[d.id]=1;});
+  try{localStorage.setItem('pc-deletions-seen',JSON.stringify(seen));}catch(e){}
+  if(typeof AMENDMENTS!=='undefined'){try{AMENDMENTS=JSON.parse(localStorage.getItem('pc-amendments')||'[]');}catch(e){}}
+  if(typeof CLOUD_ORIGINALS!=='undefined')CLOUD_ORIGINALS=[];
+  pcDbInitialPopulate=true;
+  return true;
+}
 async function pcDbLoadCentral(populate){
   if(location.protocol!=='http:'&&location.protocol!=='https:')return;
   try{
     var response=await fetch('/api/amendments?team='+encodeURIComponent(TI),{cache:'no-store'});
     if(!response.ok)throw new Error('central load '+response.status);
     var data=await response.json();
+    if(pcDbApplyDeletions(data.settings)){populate=true;pcDbStatus('Hours were reset by management. This device has been cleared to match the Master.','info');}
     var cloud=(data.shifts||[]).map(function(s){return{team:+s.team,member:s.member,date:s.date,in:s.in||'',out:s.out||'',hours:+s.hours||0,absent:!!s.absent,inloc:s.inloc||'',outloc:s.outloc||''};});
     if(typeof CLOUD_ORIGINALS!=='undefined')CLOUD_ORIGINALS=cloud;
     var pending=pcDbPendingShiftKeys();
