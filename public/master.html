@@ -203,8 +203,8 @@ input[type=number]{width:100%;min-height:52px;padding:12px 14px;font-size:17px;b
 <label>Team <select id="mTeam" onchange="fillManualPeople()"><option value="1">Team 1</option><option value="2">Team 2</option><option value="3">Team 3</option><option value="4">Team 4</option><option value="5">Team 5</option><option value="6">Test Crew</option></select></label>
 <label>Person <select id="mPerson"></select></label>
 <label>Date <input type="date" id="mDate"></label>
-<label>Corrected Clock In <input type="time" id="mIn" step="900" onchange="recalcManual()"></label>
-<label>Corrected Clock Out <input type="time" id="mOut" step="900" onchange="recalcManual()"></label>
+<label>Corrected Clock In <input type="time" id="mIn" step="60" onchange="recalcManual()"></label>
+<label>Corrected Clock Out <input type="time" id="mOut" step="60" onchange="recalcManual()"></label>
 <label>Corrected Total Hours <input type="number" id="mHours" step="0.25" min="0" max="24"></label>
 <label><input type="checkbox" id="mAbsent" onchange="recalcManual()"> Not present that day</label>
 <label>Reason <input type="text" id="mReason" placeholder="Reason for correction"></label></div>
@@ -330,8 +330,8 @@ function renderTeamSections(rows){EDIT_ROWS=[];var wrap=document.getElementById(
     var hist=AMENDMENTS.filter(function(a){return keyOf(a)===keyOf(s);});
     html+='<tr'+(s.amended?' class="amended"':'')+'><td><b>'+esc(fmtUK(s.date))+'<br>'+esc(s.member)+'</b>'+(s.amended?'<div class="amend-banner">MANAGEMENT AMENDMENT - HOURS CORRECTED<br>Corrected: '+fmtEntry(s.effective,true)+'<br>By '+esc(s.amendment.manager)+' on '+esc(fmtDT(s.amendment.created_at))+(s.amendment.reason?'<br>Reason: '+esc(s.amendment.reason):'')+(hist.length>1?'<br>'+hist.length+' amendments in history - see Audit Trail':'')+'</div>':'')+'</td>';
     html+='<td>'+fmtEntry(s.original,s.original.exists)+'</td>';
-    html+='<td><input type="time" step="900" id="edit-in-'+idx+'" value="'+esc(s.effective.in||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
-    html+='<td><input type="time" step="900" id="edit-out-'+idx+'" value="'+esc(s.effective.out||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="time" step="60" id="edit-in-'+idx+'" value="'+esc(s.effective.in||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
+    html+='<td><input type="time" step="60" id="edit-out-'+idx+'" value="'+esc(s.effective.out||'')+'" onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
     html+='<td><input type="number" step="0.25" min="0" max="24" id="edit-hours-'+idx+'" value="'+(+s.effective.hours||0).toFixed(2)+'" '+(managerUnlocked()?'':'disabled')+'></td>';
     html+='<td><input type="checkbox" id="edit-absent-'+idx+'" '+(s.effective.absent?'checked':'')+' onchange="recalcEdit('+idx+')" '+(managerUnlocked()?'':'disabled')+'></td>';
     html+='<td><input type="text" id="edit-reason-'+idx+'" placeholder="Reason" '+(managerUnlocked()?'':'disabled')+'></td>';
